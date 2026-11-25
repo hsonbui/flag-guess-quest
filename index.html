@@ -1,0 +1,3252 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flag Guess Quest - Mind-Blowing Country Trivia & Flags</title>
+  <style>
+:root {
+  --bg-primary: #0b0f19;
+  --bg-surface: #151d30;
+  --bg-card: #1c2640;
+  --bg-card-hover: #243254;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --border-glow: rgba(56, 189, 248, 0.3);
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  
+  --accent-cyan: #38bdf8;
+  --accent-gold: #fbbf24;
+  --accent-emerald: #10b981;
+  --accent-rose: #f43f5e;
+  --accent-purple: #a855f7;
+  
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 25px rgba(56, 189, 248, 0.25);
+  --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-primary);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Confetti canvas */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Header */
+.app-header {
+  width: 100%;
+  max-width: 900px;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-badge {
+  font-size: 28px;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+}
+
+.app-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(to right, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.app-subtitle {
+  font-size: 13px;
+  color: var(--accent-cyan);
+  font-weight: 500;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.icon-btn {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+/* Mode Navigation Tabs */
+.mode-nav {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  margin-bottom: 24px;
+}
+
+.nav-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-tab:hover {
+  color: var(--text-main);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, var(--accent-cyan), #2563eb);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+}
+
+/* Container */
+.main-content {
+  width: 100%;
+  max-width: 760px;
+  padding: 0 20px 40px;
+  flex: 1;
+}
+
+/* Game Card Surface */
+.game-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(16px);
+  position: relative;
+}
+
+/* Stats Ribbon */
+.stats-ribbon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: var(--accent-gold);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 13px;
+  transition: transform 0.2s ease;
+}
+
+.streak-pill.fire {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  color: #fff;
+  box-shadow: 0 0 15px rgba(249, 115, 22, 0.5);
+  animation: pulse-fire 1.5s infinite;
+}
+
+@keyframes pulse-fire {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Progress bar */
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-primary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  width: 10%;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Flag Stage */
+.flag-stage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.flag-frame {
+  width: 100%;
+  max-width: 380px;
+  height: 220px;
+  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+  border-radius: var(--radius-md);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 15px 35px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.real-flag-img {
+  max-width: 90%;
+  max-height: 85%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.flag-frame svg {
+  max-width: 90%;
+  max-height: 85%;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.22);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  transition: all 0.3s ease;
+}
+
+.flag-frame.blurred .real-flag-img,
+.flag-frame.blurred svg {
+  filter: blur(14px) brightness(0.75);
+}
+
+.clue-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-color);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  backdrop-filter: blur(4px);
+}
+
+.country-highlight {
+  margin-top: 14px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+  padding: 6px 18px;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: pulse-fire 2s infinite;
+}
+
+/* Clue Hint Drawer */
+.clue-drawer {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto 20px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.clue-text {
+  color: var(--text-muted);
+}
+
+.hint-btn {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--accent-cyan);
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hint-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.3);
+}
+
+.hint-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Question Prompt */
+.question-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--text-main);
+}
+
+/* Options Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.option-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.option-btn .opt-key {
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-cyan);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.option-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.option-btn.correct {
+  background: rgba(16, 185, 129, 0.25) !important;
+  border-color: var(--accent-emerald) !important;
+  color: #34d399 !important;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.45);
+  transform: scale(1.02);
+}
+
+.option-btn.wrong {
+  background: rgba(244, 63, 94, 0.25) !important;
+  border-color: var(--accent-rose) !important;
+  color: #fb7185 !important;
+  animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.option-btn.reveal-correct {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border: 2px dashed var(--accent-emerald) !important;
+  color: #34d399 !important;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+  animation: pulse-reveal 1.2s infinite;
+}
+
+@keyframes pulse-reveal {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-2px, 0, 0); }
+  20%, 80% { transform: translate3d(3px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+  40%, 60% { transform: translate3d(5px, 0, 0); }
+}
+
+/* Full Screen Vignette Flash FX */
+.vfx-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0;
+}
+
+.vfx-flash.correct {
+  background: radial-gradient(circle at center, transparent 35%, rgba(16, 185, 129, 0.38) 100%);
+  animation: flash-fade 0.5s ease-out forwards;
+}
+
+.vfx-flash.wrong {
+  background: radial-gradient(circle at center, transparent 30%, rgba(244, 63, 94, 0.45) 100%);
+  animation: flash-fade 0.55s ease-out forwards;
+}
+
+@keyframes flash-fade {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Energetic Screen Camera Shake on Incorrect Guess */
+.screen-shake {
+  animation: camera-shake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes camera-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  15% { transform: translate(-7px, 3px) rotate(-0.8deg); }
+  30% { transform: translate(8px, -4px) rotate(0.8deg); }
+  45% { transform: translate(-6px, 3px) rotate(-0.5deg); }
+  60% { transform: translate(4px, -2px) rotate(0.3deg); }
+  75% { transform: translate(-2px, 1px) rotate(0deg); }
+}
+
+/* Floating Animated Score Indicator */
+.score-float {
+  position: absolute;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent-emerald);
+  text-shadow: 0 2px 10px rgba(16, 185, 129, 0.8);
+  pointer-events: none;
+  z-index: 200;
+  animation: float-up-fade 0.95s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+.score-float.streak-bonus {
+  color: var(--accent-gold);
+  text-shadow: 0 2px 16px rgba(251, 191, 36, 0.85);
+  font-size: 22px;
+}
+
+@keyframes float-up-fade {
+  0% { opacity: 0; transform: translateY(5px) scale(0.7); }
+  25% { opacity: 1; transform: translateY(-12px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+}
+
+/* Fact Reveal Banner / Modal */
+.fact-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 15, 25, 0.92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.fact-reveal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fact-modal-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glow);
+  border-radius: var(--radius-lg);
+  max-width: 580px;
+  width: 100%;
+  padding: 28px;
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(56, 189, 248, 0.2);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.fact-reveal-overlay.active .fact-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.fact-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.fact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fact-badge.correct {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--accent-emerald);
+  border: 1px solid var(--accent-emerald);
+}
+
+.fact-badge.wrong {
+  background: rgba(244, 63, 94, 0.15);
+  color: var(--accent-rose);
+  border: 1px solid var(--accent-rose);
+}
+
+.fact-country-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.fact-country-meta {
+  font-size: 13px;
+  color: var(--accent-cyan);
+  margin-bottom: 18px;
+  display: flex;
+  gap: 14px;
+}
+
+.fact-box {
+  background: rgba(15, 23, 42, 0.8);
+  border-left: 4px solid var(--accent-gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.fact-box-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.fact-box-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+.symbolism-box {
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.symbolism-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.primary-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent-cyan), #2563eb);
+  color: #fff;
+  border: none;
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+}
+
+/* Game Over Screen */
+.game-over-panel {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.trophy-icon {
+  font-size: 64px;
+  margin-bottom: 14px;
+  display: inline-block;
+  animation: bounce 1.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.game-over-title {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.game-over-subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.result-card {
+  background: var(--bg-card);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.result-card-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.result-card-lbl {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid var(--accent-purple);
+  color: #c084fc;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 28px;
+}
+
+/* Factbook View */
+.factbook-view {
+  display: none;
+}
+
+.factbook-view.active {
+  display: block;
+}
+
+.factbook-search {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  margin-bottom: 20px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.factbook-search:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+}
+
+.factbook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.factbook-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.factbook-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-cyan);
+}
+
+.factbook-flag-thumb {
+  width: 100%;
+  height: 120px;
+  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.factbook-flag-thumb .real-flag-img,
+.factbook-flag-thumb svg {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+  border-radius: 3px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.factbook-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 20px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.factbook-card-name {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.factbook-card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.factbook-card-fact {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 2px solid var(--accent-gold);
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-header {
+    padding: 16px;
+  }
+  .game-card {
+    padding: 16px;
+  }
+  .flag-frame {
+    height: 180px;
+  }
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+  .mode-nav {
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+  }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- Fullscreen Screen Vignette Flash FX -->
+  <div id="vfx-flash" class="vfx-flash"></div>
+
+  <!-- Fullscreen Confetti Particle Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo-group">
+      <div class="logo-badge">🚩</div>
+      <div>
+        <h1 class="app-title">Flag Guess Quest</h1>
+        <p class="app-subtitle">Guess Flags & Capitals · Unlock Mind-Blowing Facts</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="sound-btn" class="icon-btn" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Navigation Mode Tabs -->
+  <nav class="mode-nav" role="tablist">
+    <button class="nav-tab active" data-mode="classic">🚩 Guess Flag</button>
+    <button class="nav-tab" data-mode="capital">🏛️ Guess Capital</button>
+    <button class="nav-tab" data-mode="blitz">⚡ Blitz 60s</button>
+    <button class="nav-tab" data-mode="mystery">🔍 Mystery Clue</button>
+    <button class="nav-tab" data-mode="factbook">📖 World Factbook</button>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    
+    <!-- Active Gameplay View -->
+    <div id="game-play-view" class="game-card">
+      
+      <!-- Stats Ribbon -->
+      <div class="stats-ribbon">
+        <div class="stat-item">
+          <span class="stat-label">Score</span>
+          <span id="stat-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Round</span>
+          <span id="stat-round" class="stat-value">1/10</span>
+        </div>
+        <div id="stat-timer-container" class="stat-item" style="display: none;">
+          <span class="stat-label">Time</span>
+          <span id="stat-timer-val" class="stat-value" style="color: var(--accent-cyan);">60s</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Streak</span>
+          <span id="streak-pill" class="streak-pill">⭐ <span id="streak-count">0</span> Streak</span>
+        </div>
+      </div>
+
+      <!-- Round Progress Bar -->
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill"></div>
+      </div>
+
+      <!-- Flag Presentation Stage -->
+      <div class="flag-stage-container">
+        <div id="flag-frame" class="flag-frame">
+          <div id="flag-svg-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <!-- Injected SVG / Real Flag Image -->
+          </div>
+          <span id="clue-badge" class="clue-badge">🌍 Worldwide</span>
+        </div>
+        <!-- Country badge for Capital Guessing Mode -->
+        <div id="country-highlight" class="country-highlight" style="display: none;"></div>
+      </div>
+
+      <!-- Clue & Hint Drawer -->
+      <div class="clue-drawer">
+        <span id="clue-text" class="clue-text">Need a clue? Tap "Get Hint" for capital or letter.</span>
+        <button id="hint-btn" class="hint-btn">💡 Get Hint (-20 pts)</button>
+      </div>
+
+      <!-- Question Title -->
+      <h2 class="question-title">Which country does this flag belong to?</h2>
+
+      <!-- Multiple Choice Options -->
+      <div id="options-grid" class="options-grid">
+        <!-- Rendered by app.js -->
+      </div>
+
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over-view" class="game-card game-over-panel" style="display: none;">
+      <div class="trophy-icon">🏆</div>
+      <h2 class="game-over-title">Quest Complete!</h2>
+      <p class="game-over-subtitle">You've tested your vexillology mastery and uncovered world secrets.</p>
+
+      <div class="rank-badge">
+        <span id="rank-title">🌍 Master Explorer</span>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-card">
+          <div id="final-score" class="result-card-val">0</div>
+          <div class="result-card-lbl">Total Score</div>
+        </div>
+        <div class="result-card">
+          <div id="final-streak" class="result-card-val">0</div>
+          <div class="result-card-lbl">Best Streak</div>
+        </div>
+        <div class="result-card">
+          <div class="result-card-val">100%</div>
+          <div class="result-card-lbl">Fun Learned</div>
+        </div>
+      </div>
+
+      <button id="play-again-btn" class="primary-btn">🔄 Play Another Quest</button>
+    </div>
+
+    <!-- World Factbook View -->
+    <div id="factbook-view" class="factbook-view">
+      <input type="text" id="factbook-search" class="factbook-search" placeholder="🔍 Search country, capital, continent, or crazy fact...">
+      <div id="factbook-grid" class="factbook-grid">
+        <!-- Injected Country Cards -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Fact Reveal Modal Overlay -->
+  <div id="fact-overlay" class="fact-reveal-overlay">
+    <div class="fact-modal-card">
+      <div class="fact-header">
+        <span id="fact-badge" class="fact-badge correct">✓ Correct Answer!</span>
+      </div>
+
+      <h3 id="fact-country-name" class="fact-country-name">Nepal</h3>
+      <div id="fact-meta" class="fact-country-meta">
+        <span>🏛️ <b>Capital:</b> Kathmandu</span>
+        <span>🌐 <b>Continent:</b> Asia</span>
+      </div>
+
+      <!-- Mind-Blowing Fact Highlight Box -->
+      <div class="fact-box">
+        <div class="fact-box-title">
+          <span>🤯 Mind-Blowing Fact</span>
+        </div>
+        <p id="fact-content" class="fact-box-content">
+          Nepal's calendar is 57 years ahead of the Gregorian calendar!
+        </p>
+      </div>
+
+      <!-- Flag Symbolism Box -->
+      <div class="symbolism-box">
+        <div class="symbolism-title">
+          <span>🚩 Flag Symbolism & Meaning</span>
+        </div>
+        <p id="fact-symbolism">
+          The unique double-triangle shape represents the Himalayas...
+        </p>
+      </div>
+
+      <button id="fact-next-btn" class="primary-btn">
+        <span>Continue to Next Flag</span>
+        <span>➔</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+// Flag Guess Quest - Country & Flag Knowledge Database
+// Includes authentic mind-blowing facts, flag symbolism, geographical stats & SVG vector art
+
+const COUNTRIES_DATA = [
+  {
+    id: "np",
+    name: "Nepal",
+    code: "np",
+    continent: "Asia",
+    capital: "Kathmandu",
+    difficulty: "easy",
+    mindBlowingFact: "Nepal's calendar (Bikram Sambat) is approximately 56.7 years ahead of the Gregorian calendar, so it is already deep into the 2080s there! It is also the only country on Earth with a non-quadrilateral (double-pennon) national flag.",
+    flagSymbolism: "The unique double-triangle shape represents the peaks of the Himalayas and the two main religions: Hinduism and Buddhism. The crimson red is Nepal's national color (the rhododendron flower) and represents bravery, while the deep blue border signifies peace. The celestial bodies (moon and sun) reflect the prayer that Nepal shall endure as long as the sun and moon remain in the skies.",
+    bonusTrivia: "Mount Everest (known locally as Sagarmatha) rises roughly 4 millimeters higher each year due to tectonic plate shifts.",
+    svg: `<svg viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="nepalClip">
+          <polygon points="10,10 240,140 90,140 260,340 10,340"/>
+        </clipPath>
+      </defs>
+      <!-- Thick Blue Border -->
+      <polygon points="2,2 265,145 105,145 285,355 2,355" fill="#003893"/>
+      <!-- Crimson Body -->
+      <polygon points="12,12 238,138 88,138 258,338 12,338" fill="#DC143C"/>
+      <!-- Moon Symbol in Upper Pennon -->
+      <path d="M 60,65 A 35,35 0 0,0 120,65 A 30,30 0 0,1 60,65 Z" fill="#FFFFFF"/>
+      <circle cx="90" cy="78" r="8" fill="#FFFFFF"/>
+      <!-- Sun Symbol in Lower Pennon -->
+      <circle cx="85" cy="235" r="28" fill="#FFFFFF"/>
+      <g fill="#FFFFFF">
+        <polygon points="85,195 89,207 81,207"/>
+        <polygon points="85,275 89,263 81,263"/>
+        <polygon points="45,235 57,239 57,231"/>
+        <polygon points="125,235 113,239 113,231"/>
+        <polygon points="57,207 68,214 62,220"/>
+        <polygon points="113,263 102,256 108,250"/>
+        <polygon points="113,207 102,214 108,220"/>
+        <polygon points="57,263 68,256 62,250"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "bt",
+    name: "Bhutan",
+    code: "bt",
+    continent: "Asia",
+    capital: "Thimphu",
+    difficulty: "medium",
+    mindBlowingFact: "Bhutan is the only officially carbon-negative country in the world! Its constitution mandates that at least 60% of the land must remain under forest cover at all times. Instead of GDP, it measures national progress through 'Gross National Happiness' (GNH).",
+    flagSymbolism: "The flag is split diagonally between golden yellow (representing the secular civil authority and the King) and vivid orange (representing the spiritual power of Buddhist tradition). Across the middle strides Druk, the white Thunder Dragon, holding wish-fulfilling jewels (norbu) in its claws to signify wealth, security, and the purity of national deeds.",
+    bonusTrivia: "Bhutan was the very last nation in the world to introduce television and internet service, lifting the ban in 1999.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,0 300,0 0,200" fill="#FFCC00"/>
+      <polygon points="300,0 300,200 0,200" fill="#FF5E00"/>
+      <!-- Thunder Dragon Silhouette & Details -->
+      <g transform="translate(50, 20) scale(0.68)" fill="#FFFFFF" stroke="#222" stroke-width="2">
+        <path d="M 40,180 Q 70,140 110,160 Q 140,175 170,140 Q 200,105 230,120 Q 255,130 270,100 Q 280,75 255,60 Q 235,50 215,65 Q 195,50 185,25 Q 170,25 175,50 Q 160,50 150,70 Q 170,85 190,80 Q 185,110 160,115 Q 130,110 100,135 Q 70,150 40,180 Z"/>
+        <!-- Dragon Claws & Jewels -->
+        <circle cx="60" cy="185" r="9" fill="#00C4D6" stroke="#fff" stroke-width="2"/>
+        <circle cx="160" cy="155" r="9" fill="#00C4D6" stroke="#fff" stroke-width="2"/>
+        <circle cx="270" cy="115" r="9" fill="#00C4D6" stroke="#fff" stroke-width="2"/>
+        <circle cx="215" cy="45" r="9" fill="#00C4D6" stroke="#fff" stroke-width="2"/>
+        <!-- Eye and scale sparks -->
+        <circle cx="240" cy="65" r="4" fill="#E60000"/>
+        <circle cx="242" cy="65" r="1.5" fill="#FFFFFF"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "mz",
+    name: "Mozambique",
+    code: "mz",
+    continent: "Africa",
+    capital: "Maputo",
+    difficulty: "hard",
+    mindBlowingFact: "Mozambique's flag is the only national flag in the world that features a modern military assault rifle: a Soviet-designed AK-47 Kalashnikov complete with a fixed bayonet attached to the barrel.",
+    flagSymbolism: "The green band represents the riches of the land; black stands for the African continent; yellow symbolizes mineral wealth; and white represents peace. The red chevron at the hoist holds a yellow star of socialist solidarity, overlaid with an open book (education), a hoe (agriculture), and the bayonet-mounted AK-47 (defense and vigilance).",
+    bonusTrivia: "Mozambique is the only Commonwealth nation that was never part of the British Empire (it was a Portuguese colony for over four centuries).",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="60" fill="#006600"/>
+      <rect y="55" width="300" height="15" fill="#FFFFFF"/>
+      <rect y="70" width="300" height="60" fill="#000000"/>
+      <rect y="130" width="300" height="15" fill="#FFFFFF"/>
+      <rect y="140" width="300" height="60" fill="#FFCC00"/>
+      <!-- Red Triangle Hoist -->
+      <polygon points="0,0 125,100 0,200" fill="#D21034"/>
+      <!-- Yellow Star -->
+      <polygon points="45,72 50,86 65,86 53,95 57,110 45,100 33,110 37,95 25,86 40,86" fill="#FCE100"/>
+      <!-- Open Book, Hoe, and Rifle -->
+      <g transform="translate(28, 85) scale(0.42)">
+        <path d="M 10,25 Q 25,18 40,25 L 40,45 Q 25,38 10,45 Z" fill="#FFF" stroke="#333" stroke-width="2"/>
+        <path d="M 40,25 Q 55,18 70,25 L 70,45 Q 55,38 40,45 Z" fill="#FFF" stroke="#333" stroke-width="2"/>
+        <!-- Crossed Hoe & Rifle -->
+        <line x1="5" y1="5" x2="70" y2="55" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+        <line x1="70" y1="5" x2="5" y2="55" stroke="#4B3621" stroke-width="4" stroke-linecap="round"/>
+        <rect x="58" y="3" width="16" height="8" fill="#777" transform="rotate(35 58 3)"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "is",
+    name: "Iceland",
+    code: "is",
+    continent: "Europe",
+    capital: "Reykjavik",
+    difficulty: "easy",
+    mindBlowingFact: "Iceland has zero mosquitoes! Despite humid marshlands and lakes where they would normally thrive, mosquitoes have never settled in Iceland. Furthermore, construction projects have occasionally been re-routed or paused out of respect for 'Huldufólk' (hidden elves).",
+    flagSymbolism: "The design reflects the Scandinavian cross. The ultramarine blue field evokes the Atlantic ocean and mountaintops; the white cross signifies the ice fields and glaciers that cover 11% of the country; and the fiery red inner cross represents active volcanic fires.",
+    bonusTrivia: "Iceland has no standing army, navy, or air force, and has consistently ranked #1 as the most peaceful country in the Global Peace Index since 2008.",
+    svg: `<svg viewBox="0 0 300 216" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="216" fill="#003897"/>
+      <rect x="84" width="48" height="216" fill="#FFFFFF"/>
+      <rect y="84" width="300" height="48" fill="#FFFFFF"/>
+      <rect x="96" width="24" height="216" fill="#D72828"/>
+      <rect y="96" width="300" height="24" fill="#D72828"/>
+    </svg>`
+  },
+  {
+    id: "nr",
+    name: "Nauru",
+    code: "nr",
+    continent: "Oceania",
+    capital: "Yaren (de facto)",
+    difficulty: "hard",
+    mindBlowingFact: "Nauru is the only sovereign country in the world with no official designated capital city! With a land area of just 21 km² (8.1 sq mi), it is also the smallest island nation on Earth.",
+    flagSymbolism: "The deep blue field represents the vast Pacific Ocean. The thin golden-yellow stripe across the center represents the Equator. The 12-pointed white star is positioned precisely where Nauru sits: just one degree south of the Equator, with its 12 points honoring the 12 original indigenous tribes.",
+    bonusTrivia: "In the 1970s, massive phosphate deposits (seabird guano accumulated over millennia) briefly made Nauruans the second richest people per capita on the planet.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#002B7F"/>
+      <rect y="68" width="300" height="14" fill="#FFC72C"/>
+      <!-- 12-pointed Star -->
+      <g transform="translate(75, 110)">
+        <polygon points="0,-24 4,-8 19,-14 9,-1 23,7 8,8 14,22 1,11 -7,22 -6,8 -21,7 -9,-1 -19,-14 -4,-8" fill="#FFFFFF"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ca",
+    name: "Canada",
+    code: "ca",
+    continent: "Americas",
+    capital: "Ottawa",
+    difficulty: "easy",
+    mindBlowingFact: "Canada contains more than half of all the natural lakes on planet Earth! With over 2 million lakes, Canada has more lake surface area than every other country combined.",
+    flagSymbolism: "Known affectionately as the Maple Leaf (l'Unifolié), it features red bars on the sides representing the Pacific and Atlantic Oceans bordering the nation, while the central white square stands for Canadian snow and northern purity. The 11-pointed stylized maple leaf is an iconic national emblem of nature and unity.",
+    bonusTrivia: "Canada's coastline stretches 243,042 kilometers (151,019 miles)—the longest coastline in the world. Walking it continuously at normal pace would take over 30 years!",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="75" height="150" fill="#FF0000"/>
+      <rect x="75" width="150" height="150" fill="#FFFFFF"/>
+      <rect x="225" width="75" height="150" fill="#FF0000"/>
+      <!-- 11-Pointed Maple Leaf -->
+      <path d="M 150,22 L 157,48 L 175,44 L 168,58 L 187,67 L 180,78 L 195,85 L 178,98 L 180,105 L 162,100 L 153,122 L 147,122 L 138,100 L 120,105 L 122,98 L 105,85 L 120,78 L 113,67 L 132,58 L 125,44 L 143,48 Z" fill="#FF0000"/>
+      <polygon points="148,118 152,118 153,136 147,136" fill="#FF0000"/>
+    </svg>`
+  },
+  {
+    id: "sm",
+    name: "San Marino",
+    code: "sm",
+    continent: "Europe",
+    capital: "City of San Marino",
+    difficulty: "medium",
+    mindBlowingFact: "San Marino is the world's oldest surviving sovereign republic, founded all the way back in 301 AD by Saint Marinus! It also has more registered motor vehicles than human inhabitants (about 1.2 vehicles per person).",
+    flagSymbolism: "The white band represents the snow capping Mount Titano and the purity of freedom; the light blue band represents the open Adriatic sky. In the center sits the national coat of arms featuring the Three Towers of San Marino (Guaita, Cesta, and Montale), topped with a crown of sovereignty and flanked by an oak and laurel wreath with the motto 'LIBERTAS' (Freedom).",
+    bonusTrivia: "During the American Civil War, President Abraham Lincoln was granted honorary citizenship by San Marino, calling it 'one of the most honored in history'.",
+    svg: `<svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="112.5" fill="#FFFFFF"/>
+      <rect y="112.5" width="300" height="112.5" fill="#5EB6E4"/>
+      <!-- Coat of Arms -->
+      <g transform="translate(150, 112) scale(0.65)">
+        <path d="M -45,-30 C -45,40 0,60 0,60 C 0,60 45,40 45,-30 Z" fill="#1A75CF" stroke="#DAA520" stroke-width="4"/>
+        <!-- 3 green hills and 3 white towers -->
+        <circle cx="-25" cy="25" r="18" fill="#2E7D32"/>
+        <circle cx="0" cy="20" r="20" fill="#2E7D32"/>
+        <circle cx="25" cy="25" r="18" fill="#2E7D32"/>
+        <rect x="-29" y="-5" width="8" height="20" fill="#FFF"/>
+        <rect x="-4" y="-12" width="8" height="22" fill="#FFF"/>
+        <rect x="21" y="-5" width="8" height="20" fill="#FFF"/>
+        <!-- Crown above -->
+        <path d="M -30,-35 L -20,-50 L 0,-38 L 20,-50 L 30,-35 Z" fill="#FFD700" stroke="#B8860B" stroke-width="2"/>
+        <!-- Motto Banner -->
+        <rect x="-40" y="65" width="80" height="14" rx="4" fill="#FFFFFF" stroke="#666" stroke-width="1"/>
+        <text x="0" y="76" font-size="9" text-anchor="middle" font-weight="bold" fill="#002B7F">LIBERTAS</text>
+      </g>
+    </svg>`
+  },
+  {
+    id: "mg",
+    name: "Madagascar",
+    code: "mg",
+    continent: "Africa",
+    capital: "Antananarivo",
+    difficulty: "medium",
+    mindBlowingFact: "Over 90% of all wildlife in Madagascar is endemic—meaning it exists naturally nowhere else on the planet! Having split from the Indian peninsula roughly 88 million years ago, it evolved into an isolated biological wonderland.",
+    flagSymbolism: "The vertical white band represents purity and the historic Merina monarchy. The horizontal red band represents sovereignty and the red clay of ancestral homes, while the green stands for the coastal Hova peasantry and Madagascar's rich biodiversity.",
+    bonusTrivia: "Madagascar produces approximately 80% of the world's natural bourbon vanilla beans, each single flower of which must be hand-pollinated within hours of opening.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="200" fill="#FFFFFF"/>
+      <rect x="100" width="200" height="100" fill="#FC3D32"/>
+      <rect x="100" y="100" width="200" height="100" fill="#007E3A"/>
+    </svg>`
+  },
+  {
+    id: "pg",
+    name: "Papua New Guinea",
+    code: "pg",
+    continent: "Oceania",
+    capital: "Port Moresby",
+    difficulty: "hard",
+    mindBlowingFact: "Papua New Guinea is the most linguistically diverse country on Earth! Its citizens speak over 840 distinct living languages—accounting for roughly 12% of all the world's languages in one nation.",
+    flagSymbolism: "Divided diagonally: the lower black triangle contains the Southern Cross constellation in white (symbolizing its southern hemisphere geographic ties). The upper red triangle features a vibrant yellow silhouette of the Raggiana Bird of Paradise in flight, a sacred symbol of tribal culture and rebirth.",
+    bonusTrivia: "The national flag was designed in 1971 by a 15-year-old schoolgirl named Susan Karike, whose entry won a nationwide design competition.",
+    svg: `<svg viewBox="0 0 300 225" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,0 300,0 0,225" fill="#CE1126"/>
+      <polygon points="300,0 300,225 0,225" fill="#000000"/>
+      <!-- Southern Cross in Black half -->
+      <g fill="#FFFFFF">
+        <polygon points="80,180 82,186 88,186 83,190 85,196 80,192 75,196 77,190 72,186 78,186"/>
+        <polygon points="80,135 82,141 88,141 83,145 85,151 80,147 75,151 77,145 72,141 78,141"/>
+        <polygon points="55,160 57,166 63,166 58,170 60,176 55,172 50,176 52,170 47,166 53,166"/>
+        <polygon points="105,155 107,161 113,161 108,165 110,171 105,167 100,171 102,165 97,161 103,161"/>
+        <polygon points="92,175 93,178 97,178 94,180 95,184 92,182 89,184 90,180 87,178 91,178"/>
+      </g>
+      <!-- Kumul / Bird of Paradise in Red half -->
+      <g transform="translate(200, 75) scale(0.65)" fill="#FCD116">
+        <path d="M -30,20 Q 0,-30 40,-10 Q 70,5 60,35 Q 20,40 -10,35 Z"/>
+        <path d="M 30,-15 Q 60,-45 90,-20 Q 80,10 50,5 Z"/>
+        <path d="M -15,10 Q -40,30 -60,25 Q -40,5 -20,5 Z"/>
+        <!-- Long plumage tails -->
+        <path d="M 50,30 Q 80,70 120,80 Q 90,60 65,25 Z"/>
+        <path d="M 40,35 Q 70,90 100,105 Q 75,75 50,30 Z"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "tv",
+    name: "Tuvalu",
+    code: "tv",
+    continent: "Oceania",
+    capital: "Funafuti",
+    difficulty: "medium",
+    mindBlowingFact: "Tuvalu earns millions of dollars every year by leasing out its designated country-code top-level domain: '.tv' (popularized by video and streaming sites worldwide). The royalties contributed to funding paved roads, schools, and its UN membership fee!",
+    flagSymbolism: "The light blue field represents the Pacific Ocean. The Union Jack in the upper hoist canton honors historical ties. The nine golden stars on the fly represent the nine atolls and islands comprising the Tuvaluan archipelago, arranged in accurate geographical orientation when the flag is held vertically.",
+    bonusTrivia: "Tuvalu's highest point above sea level is only 4.6 meters (15 feet), making it one of the most vulnerable nations to rising sea levels.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#5B92E5"/>
+      <!-- Union Jack Canton -->
+      <g transform="scale(0.5)">
+        <rect width="150" height="150" fill="#00247D"/>
+        <polygon points="0,0 150,150 150,135 15,0 0,0" fill="#FFF"/>
+        <polygon points="0,150 150,0 150,15 15,150 0,150" fill="#FFF"/>
+        <polygon points="0,0 150,150 150,140 10,0" fill="#CF142B"/>
+        <polygon points="0,150 150,0 150,10 10,150" fill="#CF142B"/>
+        <rect x="60" width="30" height="150" fill="#FFF"/>
+        <rect y="60" width="150" height="30" fill="#FFF"/>
+        <rect x="66" width="18" height="150" fill="#CF142B"/>
+        <rect y="66" width="150" height="18" fill="#CF142B"/>
+      </g>
+      <!-- 9 Stars representing atolls -->
+      <g fill="#FFD100">
+        <circle cx="150" cy="115" r="5"/>
+        <circle cx="175" cy="125" r="5"/>
+        <circle cx="195" cy="95" r="5"/>
+        <circle cx="215" cy="65" r="5"/>
+        <circle cx="240" cy="45" r="5"/>
+        <circle cx="245" cy="120" r="5"/>
+        <circle cx="265" cy="100" r="5"/>
+        <circle cx="270" cy="70" r="5"/>
+        <circle cx="285" cy="40" r="5"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "va",
+    name: "Vatican City",
+    code: "va",
+    continent: "Europe",
+    capital: "Vatican City",
+    difficulty: "medium",
+    mindBlowingFact: "Vatican City is the smallest sovereign nation on Earth (covering merely 0.49 km²), has a 100% literacy rate, and boasts the highest wine consumption per capita in the world (around 54 liters per resident annually).",
+    flagSymbolism: "One of only two perfectly square national flags in the world (ratio 1:1, along with Switzerland). The yellow half represents spiritual power and the white half represents worldly authority. In the white half are the Crossed Keys of Saint Peter (gold representing heavenly authority, silver representing earthly authority) tied with a red cord beneath the Papal Tiara.",
+    bonusTrivia: "Vatican City's official ATM cash machines have an option to conduct your banking transactions in Latin!",
+    svg: `<svg viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg">
+      <rect width="125" height="250" fill="#FFE000"/>
+      <rect x="125" width="125" height="250" fill="#FFFFFF"/>
+      <!-- Papal Tiara and Crossed Keys -->
+      <g transform="translate(187.5, 125) scale(0.75)">
+        <!-- Crossed Keys -->
+        <path d="M -40,-40 L 40,40 M -35,-45 L -25,-35" stroke="#C0C0C0" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 40,-40 L -40,40 M 35,-45 L 25,-35" stroke="#FFD700" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="-35" cy="-35" r="12" fill="none" stroke="#C0C0C0" stroke-width="6"/>
+        <circle cx="35" cy="-35" r="12" fill="none" stroke="#FFD700" stroke-width="6"/>
+        <!-- Papal Tiara -->
+        <path d="M -22,-30 C -22,-75 22,-75 22,-30 Z" fill="#EAEAEA" stroke="#DAA520" stroke-width="3"/>
+        <line x1="-20" y1="-42" x2="20" y2="-42" stroke="#DAA520" stroke-width="4"/>
+        <line x1="-16" y1="-55" x2="16" y2="-55" stroke="#DAA520" stroke-width="4"/>
+        <circle cx="0" cy="-78" r="5" fill="#FFD700"/>
+        <!-- Red Cord -->
+        <path d="M -20,10 Q 0,25 20,10" stroke="#D32F2F" stroke-width="4" fill="none"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ch",
+    name: "Switzerland",
+    code: "ch",
+    continent: "Europe",
+    capital: "Bern",
+    difficulty: "easy",
+    mindBlowingFact: "Switzerland has enough fortified underground fallout shelters to accommodate over 100% of its entire human population in the event of nuclear war! It is also the only other sovereign state alongside Vatican City with an officially square flag.",
+    flagSymbolism: "The bold white cross on a red square has been carried since the Battle of Laupen in 1339. The four arms of the cross are of equal length (1/6 longer than wide). The symbol inspired the International Red Cross emblem in 1863, which is literally the Swiss flag with its colors inverted in honor of founder Henry Dunant.",
+    bonusTrivia: "It is illegal in Switzerland to own just one guinea pig or parrot, because they are highly social animals and Swiss animal welfare laws consider keeping them alone an act of animal cruelty.",
+    svg: `<svg viewBox="0 0 250 250" xmlns="http://www.w3.org/2000/svg">
+      <rect width="250" height="250" fill="#D52B1E"/>
+      <!-- Equal-armed Swiss Cross -->
+      <rect x="95" y="35" width="60" height="180" fill="#FFFFFF"/>
+      <rect x="35" y="95" width="180" height="60" fill="#FFFFFF"/>
+    </svg>`
+  },
+  {
+    id: "et",
+    name: "Ethiopia",
+    code: "et",
+    continent: "Africa",
+    capital: "Addis Ababa",
+    difficulty: "easy",
+    mindBlowingFact: "Ethiopia follows its own Ge'ez calendar, which has 13 months (12 months of 30 days plus a 13th intercalary month called Pagumē with 5 or 6 days). Because of this, Ethiopia is between 7 and 8 years behind the Western calendar!",
+    flagSymbolism: "The green, yellow, and red tricolor originated here and inspired the Pan-African colors adopted by dozens of African countries upon independence. Green represents the fertile land; yellow symbolizes hope and justice; red honors sacrifice. The central blue disc with a yellow pentagram radiates light rays representing unity and equality of all Ethiopian nations and peoples.",
+    bonusTrivia: "Coffee originated in the ancient highlands of Ethiopia (legend holds a goat herder named Kaldi noticed his goats dancing playfully after eating berries from a coffee shrub).",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="50" fill="#078930"/>
+      <rect y="50" width="300" height="50" fill="#FCDD09"/>
+      <rect y="100" width="300" height="50" fill="#DA121A"/>
+      <!-- Blue Disc & Pentagram -->
+      <circle cx="150" cy="75" r="32" fill="#0F47AF"/>
+      <g stroke="#FCDD09" stroke-width="2.5" fill="#FCDD09">
+        <polygon points="150,50 156,66 172,66 160,76 164,92 150,82 136,92 140,76 128,66 144,66" fill="none"/>
+        <line x1="150" y1="50" x2="150" y2="44"/>
+        <line x1="172" y1="66" x2="178" y2="64"/>
+        <line x1="164" y1="92" x2="169" y2="97"/>
+        <line x1="136" y1="92" x2="131" y2="97"/>
+        <line x1="128" y1="66" x2="122" y2="64"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "al",
+    name: "Albania",
+    code: "al",
+    continent: "Europe",
+    capital: "Tirana",
+    difficulty: "medium",
+    mindBlowingFact: "In Albania, shaking your head side-to-side traditionally means 'YES', and nodding up-and-down means 'NO'! While young people in cosmopolitan areas understand western body language, in rural towns it can cause delightful confusion.",
+    flagSymbolism: "The vivid red field honors the bravery and blood spilled by Albanian freedom fighters. In the center is the iconic black double-headed eagle, the historical seal of national hero Gjergj Kastrioti (known as Skanderbeg), who led the 15th-century rebellion against the Ottoman Empire. Albanians refer to their country as 'Shqipëria' ('Land of the Eagles').",
+    bonusTrivia: "During the Cold War dictatorship of Enver Hoxha, over 173,000 concrete concrete military bunkers were constructed all across Albania—averaging 5.7 bunkers for every square kilometer!",
+    svg: `<svg viewBox="0 0 300 214" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="214" fill="#DA291C"/>
+      <!-- Black Double Headed Eagle -->
+      <g transform="translate(150, 107) scale(0.65)" fill="#000000">
+        <!-- Body and Wings -->
+        <path d="M 0,-40 C -15,-60 -30,-45 -45,-60 C -60,-30 -80,-10 -90,30 C -70,25 -50,35 -40,55 C -25,45 -15,70 0,65 C 15,70 25,45 40,55 C 50,35 70,25 90,30 C 80,-10 60,-30 45,-60 C 30,-45 15,-60 0,-40 Z"/>
+        <!-- Left Head & Beak -->
+        <circle cx="-16" cy="-48" r="10"/>
+        <polygon points="-26,-52 -38,-47 -26,-42"/>
+        <!-- Right Head & Beak -->
+        <circle cx="16" cy="-48" r="10"/>
+        <polygon points="26,-52 38,-47 26,-42"/>
+        <!-- Tail feathers and claws -->
+        <polygon points="-15,65 0,90 15,65 0,70"/>
+        <path d="M -35,50 L -50,75 L -35,68 Z"/>
+        <path d="M 35,50 L 50,75 L 35,68 Z"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "bo",
+    name: "Bolivia",
+    code: "bo",
+    continent: "Americas",
+    capital: "Sucre (constitutional) & La Paz (seat of gov)",
+    difficulty: "medium",
+    mindBlowingFact: "Bolivia has the world's largest salt flat, Salar de Uyuni (over 10,000 km²). When covered with a thin sheet of rainwater, it transforms into the largest natural mirror on Earth—so extraordinarily flat and reflective that NASA uses it to calibrate earth-observation satellites!",
+    flagSymbolism: "The red horizontal band symbolizes the heroism and sacrifice of Bolivian soldiers; the yellow band stands for rich mineral resources; and the green represents natural flora and agricultural wealth. Bolivia also officially recognizes the multicolor Wiphala indigenous banner as a co-official national symbol.",
+    bonusTrivia: "Bolivia has two capital cities: Sucre is the constitutional and judicial capital, while La Paz is the executive and legislative seat (at 3,640 meters altitude, making La Paz the highest administrative capital in the world).",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="66.6" fill="#D52B1E"/>
+      <rect y="66.6" width="300" height="66.6" fill="#F8E300"/>
+      <rect y="133.2" width="300" height="66.8" fill="#007934"/>
+      <!-- Subtle Bolivian Coat of Arms Silhouette in center -->
+      <g transform="translate(150, 100) scale(0.4)">
+        <ellipse cx="0" cy="0" rx="35" ry="42" fill="#4B9CD3" stroke="#B8860B" stroke-width="4"/>
+        <ellipse cx="0" cy="0" rx="28" ry="34" fill="#87CEEB"/>
+        <polygon points="-20,20 0,-15 20,20" fill="#8B4513"/>
+        <circle cx="12" cy="-12" r="6" fill="#FFD700"/>
+        <polygon points="0,-40 -15,-25 15,-25" fill="#222"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "jp",
+    name: "Japan",
+    code: "jp",
+    continent: "Asia",
+    capital: "Tokyo",
+    difficulty: "easy",
+    mindBlowingFact: "Japan has over 5.5 million automated vending machines—selling everything from hot ramen noodles, fresh farm eggs, and ice cream to umbrellas and bouquets of flowers! Due to its aging demographic, Japan has also reported selling more adult diapers than infant diapers annually.",
+    flagSymbolism: "Known in Japanese as the 'Nisshōki' (sun-mark flag) or 'Hinomaru' (circle of the sun). The stark crimson-red disk centered on a pure white field symbolizes the rising sun and the goddess Amaterasu, from whom Japanese emperors trace ancestral mythology. Japan is traditionally known as the 'Land of the Rising Sun'.",
+    bonusTrivia: "Tokyo is the most populous metropolitan area on planet Earth, with over 37 million people living in Greater Tokyo, yet boasts remarkably low crime rates.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="200" fill="#FFFFFF"/>
+      <circle cx="150" cy="100" r="60" fill="#BC002D"/>
+    </svg>`
+  },
+  {
+    id: "td",
+    name: "Chad",
+    code: "td",
+    continent: "Africa",
+    capital: "N'Djamena",
+    difficulty: "medium",
+    mindBlowingFact: "The flag of Chad and the national flag of Romania are virtually identical! Both feature vertical stripes of blue, yellow, and red in that exact order. Chad protested to the United Nations in 2004, but Romania declined to change its historic 1848 colors.",
+    flagSymbolism: "The indigo blue stripe represents the clear sky and hope (as well as southern waters); the golden-yellow stripe represents the radiant sun and the vast Sahara Desert covering the north; the red stripe symbolizes unity, courage, and blood shed for independence.",
+    bonusTrivia: "Chad is named after Lake Chad, once one of the largest lakes in Africa, but which has shrunk by roughly 95% since the 1960s due to climate change and irrigation.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="200" fill="#00205B"/>
+      <rect x="100" width="100" height="200" fill="#FFCD00"/>
+      <rect x="200" width="100" height="200" fill="#C8102E"/>
+    </svg>`
+  },
+  {
+    id: "br",
+    name: "Brazil",
+    code: "br",
+    continent: "Americas",
+    capital: "Brasília",
+    difficulty: "easy",
+    mindBlowingFact: "Brazil is home to 'Ilha da Queimada Grande' (Snake Island), where human visitation is banned by the Brazilian Navy! It is inhabited by thousands of critically endangered Golden Lancehead vipers, whose venom is so potent it can melt human flesh.",
+    flagSymbolism: "The vibrant green field represents the lush Amazon rainforest and House of Braganza; the yellow rhombus represents mineral riches and the House of Habsburg-Lorraine. The blue celestial sphere depicts the starry sky over Rio de Janeiro on the morning of November 15, 1889 (proclamation of the republic), with the national motto 'ORDEM E PROGRESSO' ('Order and Progress').",
+    bonusTrivia: "Brazil is the only country on Earth through which both the Equator and the Tropic of Capricorn pass.",
+    svg: `<svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="210" fill="#009C3B"/>
+      <polygon points="150,18 274,105 150,192 26,105" fill="#FFDF00"/>
+      <circle cx="150" cy="105" r="52.5" fill="#002776"/>
+      <!-- Curved white banner -->
+      <path d="M 98,105 A 60,50 0 0,1 202,105" fill="none" stroke="#FFFFFF" stroke-width="6"/>
+      <text x="150" y="103" font-size="5" text-anchor="middle" font-weight="bold" fill="#002776">ORDEM E PROGRESSO</text>
+      <!-- Southern Cross stars inside -->
+      <g fill="#FFFFFF">
+        <circle cx="150" cy="120" r="2"/>
+        <circle cx="150" cy="132" r="2"/>
+        <circle cx="143" cy="126" r="2"/>
+        <circle cx="157" cy="126" r="2"/>
+        <circle cx="153" cy="129" r="1.3"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ke",
+    name: "Kenya",
+    code: "ke",
+    continent: "Africa",
+    capital: "Nairobi",
+    difficulty: "easy",
+    mindBlowingFact: "Kenya enacted what is recognized as one of the strictest anti-plastic-bag laws on Earth! Producing, selling, or even carrying a single-use plastic bag can legally trigger fines of up to $40,000 USD or up to 4 years imprisonment.",
+    flagSymbolism: "The black stripe represents the indigenous people; the red stripe symbolizes bloodshed during the struggle for freedom; the green stripe signifies natural landscape and agriculture; the white fimbriations denote peace and honesty. In the center is an authentic traditional Maasai warrior shield and two crossed white spears, representing the defense of freedom.",
+    bonusTrivia: "Kenya's Great Rift Valley has yielded some of the oldest hominid fossil discoveries in anthropology, earning the region the nickname 'Cradle of Humankind'.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="60" fill="#000000"/>
+      <rect y="57" width="300" height="12" fill="#FFFFFF"/>
+      <rect y="69" width="300" height="62" fill="#BB0000"/>
+      <rect y="131" width="300" height="12" fill="#FFFFFF"/>
+      <rect y="143" width="300" height="57" fill="#006600"/>
+      <!-- Maasai Shield & Crossed Spears -->
+      <g transform="translate(150, 100)">
+        <!-- Crossed Spears -->
+        <line x1="-35" y1="-65" x2="35" y2="65" stroke="#FFFFFF" stroke-width="4"/>
+        <line x1="35" y1="-65" x2="-35" y2="65" stroke="#FFFFFF" stroke-width="4"/>
+        <!-- Shield -->
+        <ellipse cx="0" cy="0" rx="22" ry="52" fill="#BB0000" stroke="#000000" stroke-width="2"/>
+        <path d="M 0,-52 C 16,-20 16,20 0,52 Z" fill="#000000"/>
+        <circle cx="0" cy="0" r="6" fill="#FFFFFF"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "nz",
+    name: "New Zealand",
+    code: "nz",
+    continent: "Oceania",
+    capital: "Wellington",
+    difficulty: "medium",
+    mindBlowingFact: "In 1893, New Zealand became the very first self-governing nation on Earth to grant all women the right to vote in parliamentary elections! It also has a hill named 'Taumatawhakatangihangakoauauotamateaturipukakapikimaungahoronukupokaiwhenuakitanatahu'—the longest single place name in the world (85 letters).",
+    flagSymbolism: "The royal blue field reflects the South Pacific Ocean. The Union Jack in the canton commemorates ties to the British Commonwealth. The four red stars with white borders on the fly represent the Southern Cross constellation (Crux), highlighting New Zealand's place in the southern skies.",
+    bonusTrivia: "There are no native land mammals in New Zealand other than two species of bats; birds evolved to fill the ecological niches, including flightless species like the Kiwi and Kakapo.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#00247D"/>
+      <!-- Union Jack Canton -->
+      <g transform="scale(0.5)">
+        <polygon points="0,0 150,150 150,135 15,0 0,0" fill="#FFF"/>
+        <polygon points="0,150 150,0 150,15 15,150 0,150" fill="#FFF"/>
+        <polygon points="0,0 150,150 150,140 10,0" fill="#CC142B"/>
+        <polygon points="0,150 150,0 150,10 10,150" fill="#CC142B"/>
+        <rect x="60" width="30" height="150" fill="#FFF"/>
+        <rect y="60" width="150" height="30" fill="#FFF"/>
+        <rect x="66" width="18" height="150" fill="#CC142B"/>
+        <rect y="66" width="150" height="18" fill="#CC142B"/>
+      </g>
+      <!-- Southern Cross 4 Red Stars with White Borders -->
+      <g transform="translate(225, 75)">
+        <!-- Top -->
+        <polygon points="0,-48 3,-38 12,-38 5,-32 8,-22 0,-27 -8,-22 -5,-32 -12,-38 -3,-38" fill="#CC142B" stroke="#FFF" stroke-width="2"/>
+        <!-- Bottom -->
+        <polygon points="0,48 3,38 12,38 5,32 8,22 0,27 -8,22 -5,32 -12,38 -3,38" fill="#CC142B" stroke="#FFF" stroke-width="2"/>
+        <!-- Left -->
+        <polygon points="-30,6 -27,16 -18,16 -25,22 -22,32 -30,27 -38,32 -35,22 -42,16 -33,16" fill="#CC142B" stroke="#FFF" stroke-width="2"/>
+        <!-- Right -->
+        <polygon points="28,-8 31,2 40,2 33,8 36,18 28,13 20,18 23,8 16,2 25,2" fill="#CC142B" stroke="#FFF" stroke-width="2"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "au",
+    name: "Australia",
+    code: "au",
+    continent: "Oceania",
+    capital: "Canberra",
+    difficulty: "easy",
+    mindBlowingFact: "Australia has a highway fence (the Dingo Fence) that spans 5,614 kilometers (3,488 miles)—longer than the distance from London to New York! The kangaroo and emu were chosen as Australia's coat of arms supporters specifically because neither animal can easily move backwards, symbolizing a nation moving only forward.",
+    flagSymbolism: "The blue ensign features the Union Jack in the canton; below it is the large seven-pointed Commonwealth Star (six points for the original states, the seventh for territories). On the fly is the Southern Cross constellation in white, composed of four seven-pointed stars and one smaller five-pointed star.",
+    bonusTrivia: "Australia is home to the world's largest living organism: the Great Barrier Reef, which is visible even from outer space.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#00008B"/>
+      <!-- Union Jack Canton -->
+      <g transform="scale(0.5)">
+        <polygon points="0,0 150,150 150,135 15,0 0,0" fill="#FFF"/>
+        <polygon points="0,150 150,0 150,15 15,150 0,150" fill="#FFF"/>
+        <polygon points="0,0 150,150 150,140 10,0" fill="#E4002B"/>
+        <polygon points="0,150 150,0 150,10 10,150" fill="#E4002B"/>
+        <rect x="60" width="30" height="150" fill="#FFF"/>
+        <rect y="60" width="150" height="30" fill="#FFF"/>
+        <rect x="66" width="18" height="150" fill="#E4002B"/>
+        <rect y="66" width="150" height="18" fill="#E4002B"/>
+      </g>
+      <!-- Commonwealth Star (Lower Hoist) -->
+      <circle cx="75" cy="112" r="14" fill="#FFFFFF"/>
+      <!-- Southern Cross (Fly) -->
+      <g fill="#FFFFFF">
+        <circle cx="225" cy="25" r="5"/>
+        <circle cx="225" cy="120" r="5"/>
+        <circle cx="195" cy="65" r="5"/>
+        <circle cx="255" cy="55" r="5"/>
+        <circle cx="237" cy="85" r="3"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "eg",
+    name: "Egypt",
+    code: "eg",
+    continent: "Africa",
+    capital: "Cairo",
+    difficulty: "easy",
+    mindBlowingFact: "The Great Pyramid of Giza was the tallest human-built structure on planet Earth for over 3,800 years (until the Lincoln Cathedral spire was built in England in 1311 AD)! It was originally encased in polished white Tura limestone that gleamed like a jewel in the sun.",
+    flagSymbolism: "The red stripe represents the struggle against colonial occupation; the white stripe stands for the peace of the 1952 revolution; the black stripe symbolizes the end of darkness and foreign oppression. In the center sits the golden Eagle of Saladin, bearing a shield with Egypt's Arabic name.",
+    bonusTrivia: "Ancient Egyptians of both genders wore makeup (kohl eyeliner) not just for aesthetics, but because the lead-based compound helped ward off bacterial eye infections in the desert climate.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="66.6" fill="#C8102E"/>
+      <rect y="66.6" width="300" height="66.6" fill="#FFFFFF"/>
+      <rect y="133.2" width="300" height="66.8" fill="#000000"/>
+      <!-- Eagle of Saladin in gold -->
+      <g transform="translate(150, 100) scale(0.4)" fill="#C69214">
+        <path d="M 0,-40 C -15,-30 -25,-10 -35,20 C -20,25 0,15 0,35 C 0,15 20,25 35,20 C 25,-10 15,-30 0,-40 Z"/>
+        <circle cx="0" cy="-42" r="8"/>
+        <!-- Shield on chest -->
+        <rect x="-12" y="-15" width="24" height="28" fill="#FFF" stroke="#C69214" stroke-width="2"/>
+        <polygon points="-8,-8 0,10 8,-8" fill="#C8102E"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "gr",
+    name: "Greece",
+    code: "gr",
+    continent: "Europe",
+    capital: "Athens",
+    difficulty: "easy",
+    mindBlowingFact: "The nine horizontal stripes of the Greek flag represent the nine syllables of the historic battle cry: 'Ε-λευ-θε-ρί-α ή Θά-να-τος' (E-lef-the-ri-a i Tha-na-tos), meaning 'Freedom or Death'! Nine is also the traditional number of letters in the Greek word for freedom (ελευθερία).",
+    flagSymbolism: "The blue and white colors represent the crystal Aegean Sea and the foamy white waves, as well as clear Greek skies and traditional white island architecture. The white Greek cross in the blue canton stands for Greek Eastern Orthodoxy, which sustained cultural identity during centuries of Ottoman rule.",
+    bonusTrivia: "No point in mainland Greece is more than 137 kilometers (85 miles) away from the open sea, and the country contains between 1,200 and 6,000 islands (depending on size criteria).",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- 9 Stripes -->
+      <rect width="300" height="22.2" fill="#0D5EAF"/>
+      <rect y="22.2" width="300" height="22.2" fill="#FFFFFF"/>
+      <rect y="44.4" width="300" height="22.2" fill="#0D5EAF"/>
+      <rect y="66.6" width="300" height="22.2" fill="#FFFFFF"/>
+      <rect y="88.8" width="300" height="22.2" fill="#0D5EAF"/>
+      <rect y="111" width="300" height="22.2" fill="#FFFFFF"/>
+      <rect y="133.2" width="300" height="22.2" fill="#0D5EAF"/>
+      <rect y="155.4" width="300" height="22.2" fill="#FFFFFF"/>
+      <rect y="177.6" width="300" height="22.4" fill="#0D5EAF"/>
+      <!-- Blue Canton with White Cross -->
+      <rect width="111" height="111" fill="#0D5EAF"/>
+      <rect x="44.4" width="22.2" height="111" fill="#FFFFFF"/>
+      <rect y="44.4" width="111" height="22.2" fill="#FFFFFF"/>
+    </svg>`
+  },
+  {
+    id: "za",
+    name: "South Africa",
+    code: "za",
+    continent: "Africa",
+    capital: "Pretoria (exec), Cape Town (legis), Bloemfontein (judic)",
+    difficulty: "easy",
+    mindBlowingFact: "South Africa is the only nation on Earth with three official designated capital cities! Pretoria serves as the executive branch capital, Cape Town as the legislative seat of parliament, and Bloemfontein as the judicial seat.",
+    flagSymbolism: "Adopted in 1994 to inaugurate the post-apartheid 'Rainbow Nation', its central horizontal green 'Y' shape represents the convergence of diverse societal paths into one unified road forward. Black, green, and gold represent the African National Congress colors, while red, white, and blue echo both the Boer republics and British colonial heritage.",
+    bonusTrivia: "South Africa was the site of the world's very first successful human-to-human heart transplant, performed by Dr. Christiaan Barnard in Cape Town in 1967.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="100" fill="#E03C31"/>
+      <rect y="100" width="300" height="100" fill="#001489"/>
+      <!-- White and Green Y Bands -->
+      <polygon points="0,0 120,100 0,200" fill="#000000"/>
+      <polygon points="0,0 25,0 135,90 300,90 300,110 135,110 25,200 0,200 110,100" fill="#FFFFFF"/>
+      <polygon points="0,0 15,0 125,90 0,100" fill="#FFB81C"/>
+      <polygon points="0,200 15,200 125,110 0,100" fill="#FFB81C"/>
+      <polygon points="0,0 100,100 0,200" fill="#000000"/>
+      <!-- Green Y overlay -->
+      <polygon points="0,15 10,0 130,85 300,85 300,115 130,115 10,200 0,185 105,100" fill="#007749"/>
+    </svg>`
+  },
+  {
+    id: "mx",
+    name: "Mexico",
+    code: "mx",
+    continent: "Americas",
+    capital: "Mexico City",
+    difficulty: "easy",
+    mindBlowingFact: "Mexico City is slowly sinking at a rate of up to 50 centimeters (20 inches) per year! The Aztec capital of Tenochtitlan was originally built on an artificial island within Lake Texcoco, and modern groundwater drainage causes the clay lakebed to continuously compact.",
+    flagSymbolism: "The green stripe denotes independence and hope; the white stripe stands for purity and unity; the red stripe honors the blood of fallen patriots. In the center is Mexico's coat of arms: an Aztec eagle perched atop a nopal prickly pear cactus growing out of a rock in the lake, devouring a rattlesnake (the divine prophecy of where to found Tenochtitlan).",
+    bonusTrivia: "Mexico introduced hot chocolate, chili peppers, corn, vanilla, and tomatoes to the rest of the world.",
+    svg: `<svg viewBox="0 0 300 171" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="171" fill="#006847"/>
+      <rect x="100" width="100" height="171" fill="#FFFFFF"/>
+      <rect x="200" width="100" height="171" fill="#CE1126"/>
+      <!-- Coat of arms in center -->
+      <g transform="translate(150, 85) scale(0.45)">
+        <!-- Green Cactus -->
+        <ellipse cx="0" cy="20" rx="15" ry="25" fill="#2E7D32"/>
+        <ellipse cx="-15" cy="15" rx="8" ry="16" fill="#388E3C" transform="rotate(-30 -15 15)"/>
+        <ellipse cx="15" cy="15" rx="8" ry="16" fill="#388E3C" transform="rotate(30 15 15)"/>
+        <!-- Eagle -->
+        <path d="M -15,-5 C -25,-25 -10,-40 0,-40 C 15,-40 25,-20 15,-5 C 5,5 -5,5 -15,-5 Z" fill="#6D4C41"/>
+        <polygon points="-8,-45 -22,-38 -8,-32" fill="#FBC02D"/>
+        <!-- Snake -->
+        <path d="M -15,-38 Q -5,-55 10,-45 Q 25,-35 20,-20 Q 15,-10 0,-15" fill="none" stroke="#2E7D32" stroke-width="4"/>
+        <!-- Laurel & Oak Wreath -->
+        <path d="M -35,30 Q 0,45 35,30" fill="none" stroke="#388E3C" stroke-width="5"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "no",
+    name: "Norway",
+    code: "no",
+    continent: "Europe",
+    capital: "Oslo",
+    difficulty: "easy",
+    mindBlowingFact: "Norway's flag is famous among vexillologists as the 'Mother of Flags'! Because of its nested red, white, and blue cross geometry, you can cut out the flags of six other sovereign nations from inside it: France, Indonesia, Monaco, the Netherlands, Poland, and Thailand.",
+    flagSymbolism: "Designed in 1821 by Fredrik Meltzer, it adopted the Scandinavian cross tradition. The red field honors centuries of union with Denmark, while the indigo blue cross honors union with Sweden. Combining red, white, and blue was also a nod to the democratic ideals of France and the United States.",
+    bonusTrivia: "A king penguin named Sir Nils Olav III lives in Edinburgh Zoo and is the official Brigadier and Colonel-in-Chief of the Norwegian King's Guard, complete with full military honors.",
+    svg: `<svg viewBox="0 0 300 218" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="218" fill="#BA0C2F"/>
+      <!-- White border of cross -->
+      <rect x="82" width="54" height="218" fill="#FFFFFF"/>
+      <rect y="82" width="300" height="54" fill="#FFFFFF"/>
+      <!-- Blue inner cross -->
+      <rect x="96" width="27" height="218" fill="#00205B"/>
+      <rect y="96" width="300" height="27" fill="#00205B"/>
+    </svg>`
+  },
+  {
+    id: "kr",
+    name: "South Korea",
+    code: "kr",
+    continent: "Asia",
+    capital: "Seoul",
+    difficulty: "easy",
+    mindBlowingFact: "Until 2023, South Korea had an age-counting system where babies were considered 1 year old on the day of birth, and everyone aged up together on New Year's Day! That meant a baby born on December 31 turned 2 years old the very next morning.",
+    flagSymbolism: "Known as 'Taegeukgi'. The pure white field represents peace and purity. The central circle is the 'Taegeuk', reflecting cosmic duality and balance (red representing positive cosmic forces/yang, blue representing negative cosmic forces/yin). The four black trigrams (Gwae) in the corners represent Heaven, Earth, Water, and Fire.",
+    bonusTrivia: "South Korea is the world leader in internet connectivity speed and was the first country to deploy commercial 5G nationwide.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="200" fill="#FFFFFF"/>
+      <!-- Taegeuk Center -->
+      <g transform="translate(150, 100) rotate(-34)">
+        <path d="M 0,-45 A 45,45 0 0,1 0,45 A 22.5,22.5 0 0,1 0,0 A 22.5,22.5 0 0,0 0,-45 Z" fill="#CD2E3A"/>
+        <path d="M 0,45 A 45,45 0 0,1 0,-45 A 22.5,22.5 0 0,1 0,0 A 22.5,22.5 0 0,0 0,45 Z" fill="#0047A0"/>
+      </g>
+      <!-- Trigrams -->
+      <!-- Top Left (Heaven - 3 unbroken) -->
+      <g transform="translate(60, 45) rotate(34)" stroke="#000" stroke-width="4">
+        <line x1="-18" y1="-7" x2="18" y2="-7"/>
+        <line x1="-18" y1="0" x2="18" y2="0"/>
+        <line x1="-18" y1="7" x2="18" y2="7"/>
+      </g>
+      <!-- Bottom Right (Earth - 3 broken) -->
+      <g transform="translate(240, 155) rotate(34)" stroke="#000" stroke-width="4">
+        <line x1="-18" y1="-7" x2="-3" y2="-7"/><line x1="3" y1="-7" x2="18" y2="-7"/>
+        <line x1="-18" y1="0" x2="-3" y2="0"/><line x1="3" y1="0" x2="18" y2="0"/>
+        <line x1="-18" y1="7" x2="-3" y2="7"/><line x1="3" y1="7" x2="18" y2="7"/>
+      </g>
+      <!-- Top Right (Water) -->
+      <g transform="translate(240, 45) rotate(-34)" stroke="#000" stroke-width="4">
+        <line x1="-18" y1="-7" x2="-3" y2="-7"/><line x1="3" y1="-7" x2="18" y2="-7"/>
+        <line x1="-18" y1="0" x2="18" y2="0"/>
+        <line x1="-18" y1="7" x2="-3" y2="7"/><line x1="3" y1="7" x2="18" y2="7"/>
+      </g>
+      <!-- Bottom Left (Fire) -->
+      <g transform="translate(60, 155) rotate(-34)" stroke="#000" stroke-width="4">
+        <line x1="-18" y1="-7" x2="18" y2="-7"/>
+        <line x1="-18" y1="0" x2="-3" y2="0"/><line x1="3" y1="0" x2="18" y2="0"/>
+        <line x1="-18" y1="7" x2="18" y2="7"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "mn",
+    name: "Mongolia",
+    code: "mn",
+    continent: "Asia",
+    capital: "Ulaanbaatar",
+    difficulty: "medium",
+    mindBlowingFact: "Mongolia is the most sparsely populated sovereign country in the world, with only about 2 people per square kilometer! Furthermore, horses outnumber humans in Mongolia by nearly 3 to 1.",
+    flagSymbolism: "The red stripes represent thriving freedom and hard work; the blue stripe signifies the eternal blue sky. The golden column on the hoist is the mystical 'Soyombo' emblem, composed of ten ancient geometric elements: fire (growth/wealth), sun and moon (eternity), two triangles (arrows pointing down to defeat enemies), two horizontal bars (honesty), and two yin-yang fish (vigilance, because fish never sleep or close their eyes).",
+    bonusTrivia: "Ulaanbaatar holds the record as the coldest capital city on Earth, with an average annual temperature below freezing (-1.3°C / 29.7°F).",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="150" fill="#DA2027"/>
+      <rect x="100" width="100" height="150" fill="#0066B3"/>
+      <rect x="200" width="100" height="150" fill="#DA2027"/>
+      <!-- Soyombo Emblem in Left Red Stripe -->
+      <g transform="translate(50, 75) scale(0.65)" fill="#FFD900">
+        <!-- Flame, Sun, Moon -->
+        <circle cx="0" cy="-45" r="4"/>
+        <circle cx="0" cy="-35" r="6"/>
+        <path d="M -8,-28 A 10,10 0 0,0 8,-28 Z"/>
+        <!-- Upper Triangle & Bar -->
+        <polygon points="0,-22 -14,-14 14,-14"/>
+        <rect x="-14" y="-11" width="28" height="4"/>
+        <!-- Yin Yang Fish -->
+        <circle cx="0" cy="5" r="10"/>
+        <circle cx="0" cy="5" r="8" fill="#DA2027"/>
+        <circle cx="0" cy="2" r="3" fill="#FFD900"/>
+        <circle cx="0" cy="8" r="3" fill="#FFD900"/>
+        <!-- Lower Bar & Triangle -->
+        <rect x="-14" y="18" width="28" height="4"/>
+        <polygon points="0,32 -14,24 14,24"/>
+        <!-- Side pillars -->
+        <rect x="-22" y="-18" width="5" height="44"/>
+        <rect x="17" y="-18" width="5" height="44"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "gd",
+    name: "Grenada",
+    code: "gd",
+    continent: "Americas",
+    capital: "St. George's",
+    difficulty: "hard",
+    mindBlowingFact: "Grenada is famously known as the 'Island of Spice' because it produces massive quantities of nutmeg, mace, cinnamon, cloves, and ginger. Its flag is one of the only flags on Earth to feature an edible spice (a clove of nutmeg)!",
+    flagSymbolism: "The red border represents courage and vitality, adorned with six gold stars representing the six administrative parishes, while a large seventh star in a central red circle represents the capital parish of St. George's. The inner field is divided into green triangles (agriculture) and golden-yellow triangles (sunshine and friendliness). The hoist features a nutmeg clove in its pod.",
+    bonusTrivia: "Grenada created the world's very first underwater sculpture park in Molinere Bay, designed by artist Jason deCaires Taylor to encourage coral reef regeneration.",
+    svg: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer Red Border -->
+      <rect width="300" height="180" fill="#CE1126"/>
+      <!-- Inner Divided Rectangle -->
+      <g transform="translate(25, 25)">
+        <polygon points="0,0 250,0 125,65" fill="#FCD116"/>
+        <polygon points="0,130 250,130 125,65" fill="#FCD116"/>
+        <polygon points="0,0 0,130 125,65" fill="#007A3D"/>
+        <polygon points="250,0 250,130 125,65" fill="#007A3D"/>
+        <!-- Center Star -->
+        <circle cx="125" cy="65" r="16" fill="#CE1126"/>
+        <polygon points="125,54 128,62 136,62 130,67 132,75 125,70 118,75 120,67 114,62 122,62" fill="#FCD116"/>
+        <!-- Nutmeg on hoist -->
+        <g transform="translate(25, 65) scale(0.6)">
+          <path d="M 0,-15 C 15,-15 15,15 0,15 C -15,15 -15,-15 0,-15 Z" fill="#FCD116"/>
+          <path d="M 0,-10 C 8,-10 8,10 0,10 Z" fill="#CE1126"/>
+        </g>
+      </g>
+      <!-- Stars on borders (3 top, 3 bottom) -->
+      <g fill="#FCD116">
+        <circle cx="75" cy="12.5" r="5"/>
+        <circle cx="150" cy="12.5" r="5"/>
+        <circle cx="225" cy="12.5" r="5"/>
+        <circle cx="75" cy="167.5" r="5"/>
+        <circle cx="150" cy="167.5" r="5"/>
+        <circle cx="225" cy="167.5" r="5"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ar",
+    name: "Argentina",
+    code: "ar",
+    continent: "Americas",
+    capital: "Buenos Aires",
+    difficulty: "easy",
+    mindBlowingFact: "The very first full-length animated feature film in cinematic history was made in Argentina in 1917 ('El Apóstol' by Quirino Cristiani)—twenty full years before Disney's 'Snow White'! Argentina also invented the fingerprint identification system used by police forensics worldwide.",
+    flagSymbolism: "The triband of celestial blue and white was created by General Manuel Belgrano in 1812, reflecting the sky and the clouds over the Rio de la Plata. Centered on the white band is the iconic 'Sol de Mayo' (Sun of May), a golden radiant sun with an embossed human face and 32 alternating straight and wavy rays, commemorating the May 1810 revolution.",
+    bonusTrivia: "Argentina has both the highest mountain peak in the Western and Southern Hemispheres (Mount Aconcagua at 6,961 meters) and the lowest point in South America (Laguna del Carbón at -105 meters).",
+    svg: `<svg viewBox="0 0 300 188" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="62.6" fill="#74ACDF"/>
+      <rect y="62.6" width="300" height="62.6" fill="#FFFFFF"/>
+      <rect y="125.2" width="300" height="62.8" fill="#74ACDF"/>
+      <!-- Sun of May (Sol de Mayo) -->
+      <g transform="translate(150, 94)">
+        <circle cx="0" cy="0" r="14" fill="#F6B40E" stroke="#855B09" stroke-width="1"/>
+        <!-- Face details -->
+        <circle cx="-4" cy="-3" r="1.5" fill="#855B09"/>
+        <circle cx="4" cy="-3" r="1.5" fill="#855B09"/>
+        <path d="M -4,4 Q 0,8 4,4" fill="none" stroke="#855B09" stroke-width="1.2"/>
+        <!-- Rays -->
+        <g stroke="#F6B40E" stroke-width="2.5">
+          <line x1="0" y1="-14" x2="0" y2="-25"/>
+          <line x1="0" y1="14" x2="0" y2="25"/>
+          <line x1="-14" y1="0" x2="-25" y2="0"/>
+          <line x1="14" y1="0" x2="25" y2="0"/>
+          <line x1="-10" y1="-10" x2="-18" y2="-18"/>
+          <line x1="10" y1="-10" x2="18" y2="-18"/>
+          <line x1="-10" y1="10" x2="-18" y2="18"/>
+          <line x1="10" y1="10" x2="18" y2="18"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id: "sc",
+    name: "Seychelles",
+    code: "sc",
+    continent: "Africa",
+    capital: "Victoria",
+    difficulty: "medium",
+    mindBlowingFact: "Seychelles is home to the 'Coco de Mer' palm tree, which produces the heaviest and largest botanical seed in the entire plant kingdom, weighing up to 25 kg (55 lbs)! Its uncanny shape resembles a pair of human hips.",
+    flagSymbolism: "Adopted in 1996, the flag features five dynamic oblique rays radiating from the bottom hoist corner to represent a dynamic young country surging into the future. Blue depicts the sky and Indian Ocean; yellow stands for the sun giving light and life; red represents the people working in unity; white signifies social justice and harmony; green represents the lush fertile land.",
+    bonusTrivia: "Seychelles has the smallest population of any sovereign African nation (around 100,000 residents), yet roughly half of its total land area is protected nature reserves.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- 5 radiating rays from (0, 150) -->
+      <polygon points="0,150 0,0 100,0" fill="#003D88"/>
+      <polygon points="0,150 100,0 200,0" fill="#FCD856"/>
+      <polygon points="0,150 200,0 300,0 300,50" fill="#D62828"/>
+      <polygon points="0,150 300,50 300,100" fill="#FFFFFF"/>
+      <polygon points="0,150 300,100 300,150" fill="#007A3D"/>
+    </svg>`
+  },
+  {
+    id: "jm",
+    name: "Jamaica",
+    code: "jm",
+    continent: "Americas",
+    capital: "Kingston",
+    difficulty: "easy",
+    mindBlowingFact: "Jamaica's flag is the ONLY current national flag on Earth that does not contain any of the three colors red, white, or blue! (Mauritania previously shared this distinction until adding red stripes in 2017).",
+    flagSymbolism: "The design consists of a golden saltire (diagonal cross) dividing four triangular sections. The gold saltire represents natural sunshine and agricultural wealth; the green triangles represent lush vegetation and hope; the black triangles represent the strength, resilience, and creativity of the people overcoming hardship.",
+    bonusTrivia: "Jamaica produces the highest number of world-record sprinting athletes per capita, led by legend Usain Bolt who clocked the fastest 100m human sprint ever (9.58 seconds).",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- Black side triangles -->
+      <polygon points="0,0 150,75 0,150" fill="#000000"/>
+      <polygon points="300,0 150,75 300,150" fill="#000000"/>
+      <!-- Green top/bottom triangles -->
+      <polygon points="0,0 150,75 300,0" fill="#007749"/>
+      <polygon points="0,150 150,75 300,150" fill="#007749"/>
+      <!-- Gold Saltire Cross -->
+      <polygon points="0,0 18,0 300,141 300,150 282,150 0,9" fill="#FFB81C"/>
+      <polygon points="300,0 282,0 0,141 0,150 18,150 300,9" fill="#FFB81C"/>
+    </svg>`
+  },
+  {
+    id: "in",
+    name: "India",
+    code: "in",
+    continent: "Asia",
+    capital: "New Delhi",
+    difficulty: "easy",
+    mindBlowingFact: "India invented the number zero (by mathematician Aryabhata), the game of chess (originally called 'Chaturanga'), shampoo (from the Sanskrit 'Champu', meaning to knead or massage), and cataract surgery (pioneered by ancient physician Sushruta in the 6th century BCE).",
+    flagSymbolism: "Known as the 'Tiranga' (tricolor). Top saffron band stands for courage and sacrifice; middle white band stands for peace and truth; bottom green band stands for faith and fertility. Centered in the white band is the navy-blue 'Ashoka Chakra' with 24 evenly spaced spokes representing the 24 hours of the day and 24 righteous virtues of eternal law (Dharma).",
+    bonusTrivia: "India is home to the world's highest post office in the village of Hikkim (Himachal Pradesh), located at an altitude of 4,400 meters (14,400 feet).",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="66.6" fill="#FF9933"/>
+      <rect y="66.6" width="300" height="66.6" fill="#FFFFFF"/>
+      <rect y="133.2" width="300" height="66.8" fill="#138808"/>
+      <!-- Ashoka Chakra 24 Spokes -->
+      <g transform="translate(150, 100)">
+        <circle cx="0" cy="0" r="24" fill="none" stroke="#000080" stroke-width="2.5"/>
+        <circle cx="0" cy="0" r="4" fill="#000080"/>
+        <!-- Spokes -->
+        <g stroke="#000080" stroke-width="1.2">
+          <line x1="0" y1="-24" x2="0" y2="24"/>
+          <line x1="-24" y1="0" x2="24" y2="0"/>
+          <line x1="-17" y1="-17" x2="17" y2="17"/>
+          <line x1="-17" y1="17" x2="17" y2="-17"/>
+          <line x1="-9" y1="-22" x2="9" y2="22"/>
+          <line x1="9" y1="-22" x2="-9" y2="22"/>
+          <line x1="-22" y1="-9" x2="22" y2="9"/>
+          <line x1="22" y1="-9" x2="-22" y2="9"/>
+          <line x1="-5" y1="-23.5" x2="5" y2="23.5"/>
+          <line x1="5" y1="-23.5" x2="-5" y2="23.5"/>
+          <line x1="-23.5" y1="-5" x2="23.5" y2="5"/>
+          <line x1="23.5" y1="-5" x2="-23.5" y2="5"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id: "fi",
+    name: "Finland",
+    code: "fi",
+    continent: "Europe",
+    capital: "Helsinki",
+    difficulty: "easy",
+    mindBlowingFact: "Finland has more saunas than registered passenger cars! With over 3.3 million saunas for a population of 5.5 million people, there is enough sauna capacity to seat the entire nation's population at the exact same moment. Finland has also been ranked the world's happiest country for 7 consecutive years.",
+    flagSymbolism: "Known as 'Siniristilippu' (Blue Cross Flag). The Scandinavian cross layout connects Finland to its Nordic sisters. The crisp white field represents the deep winter snow that carpets Finland, while the deep cyan-blue cross symbolizes the 'thousands of lakes' (over 187,000 lakes) and blue skies.",
+    bonusTrivia: "Finland hosts the eccentric Annual Wife Carrying World Championship, where the winner receives the wife's exact weight in craft beer!",
+    svg: `<svg viewBox="0 0 300 183" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="183" fill="#FFFFFF"/>
+      <rect x="83" width="50" height="183" fill="#003580"/>
+      <rect y="66" width="300" height="50" fill="#003580"/>
+    </svg>`
+  },
+  {
+    id: "tr",
+    name: "Turkey",
+    code: "tr",
+    continent: "Europe",
+    capital: "Ankara",
+    difficulty: "easy",
+    mindBlowingFact: "Although closely associated with the Netherlands, tulips actually originated in Central Asia and were cultivated by the Ottoman Empire in Turkey, who introduced the flower bulbs to Europe in the 16th century! Istanbul is also the only transcontinental metropolis spanning two continents (Europe and Asia).",
+    flagSymbolism: "Known as 'Albayrak' (the Red Flag) or 'Ay Yıldız' (Moon Star). The crimson field represents the blood of defenders, echoing a legendary vision of the reflection of the crescent moon and star in a pool of warriors' blood after the Battle of Kosovo in 1389. The crescent and five-pointed star are classical Ottoman and Islamic symbols.",
+    bonusTrivia: "The Grand Bazaar in Istanbul is one of the world's oldest and largest covered markets, operating continuously since 1461 with over 4,000 shops along 61 covered streets.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="200" fill="#E30A17"/>
+      <!-- Crescent Moon -->
+      <circle cx="115" cy="100" r="50" fill="#FFFFFF"/>
+      <circle cx="127.5" cy="100" r="40" fill="#E30A17"/>
+      <!-- Star -->
+      <g transform="translate(175, 100) rotate(18)">
+        <polygon points="0,-20 6,-6 20,-6 9,2 13,16 0,8 -13,16 -9,2 -20,-6 -6,-6" fill="#FFFFFF"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "sg",
+    name: "Singapore",
+    code: "sg",
+    continent: "Asia",
+    capital: "Singapore",
+    difficulty: "easy",
+    mindBlowingFact: "Singapore is one of only three surviving sovereign city-states in the modern world (along with Monaco and Vatican City). It famously banned the import and sale of chewing gum in 1992 after pranksters disrupted the multi-billion dollar MRT subway doors with sticky gum!",
+    flagSymbolism: "The red half stands for universal brotherhood and equality of man; the white half symbolizes pervading and everlasting purity and virtue. The white crescent moon in the canton represents a dynamic young nation on the ascendant. The five stars arranged in a ring represent national ideals: democracy, peace, progress, justice, and equality.",
+    bonusTrivia: "Singapore's Changi Airport has been named the world's best airport over a dozen times, featuring an indoor butterfly garden, free movie theaters, and the world's tallest indoor waterfall (the 40-meter Rain Vortex).",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="100" fill="#ED2939"/>
+      <rect y="100" width="300" height="100" fill="#FFFFFF"/>
+      <!-- Crescent & 5 Stars in Canton -->
+      <g transform="translate(60, 50)">
+        <circle cx="0" cy="0" r="28" fill="#FFFFFF"/>
+        <circle cx="9" cy="0" r="24.5" fill="#ED2939"/>
+        <!-- 5 Stars Pentagon -->
+        <g fill="#FFFFFF">
+          <circle cx="15" cy="-14" r="3.2"/>
+          <circle cx="25" cy="-5" r="3.2"/>
+          <circle cx="21" cy="9" r="3.2"/>
+          <circle cx="9" cy="9" r="3.2"/>
+          <circle cx="5" cy="-5" r="3.2"/>
+        </g>
+      </g>
+    </svg>`
+  },
+  {
+    id: "dk",
+    name: "Denmark",
+    code: "dk",
+    continent: "Europe",
+    capital: "Copenhagen",
+    difficulty: "easy",
+    mindBlowingFact: "The flag of Denmark, called the 'Dannebrog', holds the Guinness World Record as the oldest continuously used national flag on Earth! Legend records it falling from the heavens to aid Danish King Valdemar II at the Battle of Lyndanisse on June 15, 1219.",
+    flagSymbolism: "The Dannebrog established the Nordic cross pattern that was subsequently adopted by Sweden, Norway, Iceland, and Finland. The red field represents courage and the blood of warriors, while the white Scandinavian cross shifted toward the hoist represents Christianity.",
+    bonusTrivia: "LEGO was invented in the Danish town of Billund in 1932 (the name comes from the Danish phrase 'leg godt', meaning 'play well').",
+    svg: `<svg viewBox="0 0 300 228" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="228" fill="#C60C30"/>
+      <rect x="91" width="32" height="228" fill="#FFFFFF"/>
+      <rect y="98" width="300" height="32" fill="#FFFFFF"/>
+    </svg>`
+  },
+  {
+    id: "cl",
+    name: "Chile",
+    code: "cl",
+    continent: "Americas",
+    capital: "Santiago",
+    difficulty: "easy",
+    mindBlowingFact: "Chile is the longest and narrowest country in the world, spanning over 4,300 km (2,670 miles) from north to south, yet averaging just 175 km (109 miles) wide! Its northern Atacama Desert is so hyper-arid that some weather stations there have never recorded a single drop of rain in human history.",
+    flagSymbolism: "Known as 'La Estrella Solitaria' (The Lone Star). The blue square canton represents the clear Pacific sky and coastal waters; the white stripe stands for the snow-capped Andes mountains; the red stripe honors the blood shed for liberty. The lone five-pointed white star is a guide on the path of honor and progress.",
+    bonusTrivia: "Chile is home to Easter Island (Rapa Nui), situated roughly 3,700 km off the mainland, famed for its nearly 1,000 monumental carved volcanic stone statues called 'Moai'.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#0039A6"/>
+      <rect x="100" width="200" height="100" fill="#FFFFFF"/>
+      <rect y="100" width="300" height="100" fill="#D52B1E"/>
+      <!-- Lone White Star in Canton -->
+      <polygon points="50,22 56,38 72,38 60,48 64,64 50,54 36,64 40,48 28,38 44,38" fill="#FFFFFF"/>
+    </svg>`
+  },
+  {
+    id: "lk",
+    name: "Sri Lanka",
+    code: "lk",
+    continent: "Asia",
+    capital: "Sri Jayawardenepura Kotte & Colombo",
+    difficulty: "medium",
+    mindBlowingFact: "Sri Lanka is home to the 'Jaya Sri Maha Bodhi' sacred fig tree, planted in 288 BCE—making it the oldest known living human-planted tree on Earth with a documented planting date! It was grown from a cutting of the tree in India under which Gautama Buddha attained enlightenment.",
+    flagSymbolism: "Known as the 'Lion Flag' (Sinha Flag). The golden lion holding a Kastane sword represents the Sinhalese people and royal bravery. The four sacred Bo leaves in the corners of the maroon panel represent four Buddhist virtues: loving-kindness (Metta), compassion (Karuna), sympathetic joy (Muditha), and equanimity (Upekkha). The vertical teal-green and orange stripes represent minority Muslim and Tamil communities.",
+    bonusTrivia: "In 1960, Sri Lanka elected Sirimavo Bandaranaike as its Prime Minister, making her the world's very first female democratically elected head of government.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <!-- Gold outer border -->
+      <rect width="300" height="150" fill="#FFBE29"/>
+      <!-- Inner Green and Orange panels -->
+      <rect x="15" y="15" width="35" height="120" fill="#00534E"/>
+      <rect x="53" y="15" width="35" height="120" fill="#EB7400"/>
+      <!-- Maroon Lion Panel -->
+      <rect x="95" y="15" width="190" height="120" fill="#8D153A"/>
+      <!-- 4 Bo Leaves -->
+      <circle cx="107" cy="27" r="5" fill="#FFBE29"/>
+      <circle cx="273" cy="27" r="5" fill="#FFBE29"/>
+      <circle cx="107" cy="123" r="5" fill="#FFBE29"/>
+      <circle cx="273" cy="123" r="5" fill="#FFBE29"/>
+      <!-- Golden Lion Silhouette -->
+      <g transform="translate(190, 75) scale(0.6)" fill="#FFBE29">
+        <circle cx="-15" cy="-10" r="14"/>
+        <path d="M -15,-5 C 5,-15 25,-10 30,15 C 20,25 -5,25 -15,10 Z"/>
+        <!-- Mane, sword and tail -->
+        <path d="M 28,10 Q 40,-25 15,-35 Q 25,-20 20,-5 Z"/>
+        <line x1="-30" y1="-30" x2="-5" y2="-5" stroke="#FFBE29" stroke-width="4"/>
+        <circle cx="-32" cy="-32" r="4"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "fj",
+    name: "Fiji",
+    code: "fj",
+    continent: "Oceania",
+    capital: "Suva",
+    difficulty: "medium",
+    mindBlowingFact: "The International Date Line (180° meridian) passes right through the Fijian island of Taveuni! If you stand astride the marker, you can have your left foot in 'today' and your right foot in 'yesterday'.",
+    flagSymbolism: "The vibrant cyan / light blue field depicts the pristine Pacific Ocean. The Union Jack in the upper canton acknowledges British historical administration. The national coat of arms on the fly showcases a British lion holding a peeled cocoa pod, sugar cane, a coconut palm tree, a dove of peace carrying an olive branch, and a bunch of bananas.",
+    bonusTrivia: "Fiji's men's rugby sevens team won Fiji's very first Olympic gold medal in Rio 2016. To celebrate, the nation declared a public holiday and printed special 7-dollar banknotes!",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#68BFE5"/>
+      <!-- Union Jack Canton -->
+      <g transform="scale(0.5)">
+        <polygon points="0,0 150,150 150,135 15,0 0,0" fill="#FFF"/>
+        <polygon points="0,150 150,0 150,15 15,150 0,150" fill="#FFF"/>
+        <polygon points="0,0 150,150 150,140 10,0" fill="#D7141A"/>
+        <polygon points="0,150 150,0 150,10 10,150" fill="#D7141A"/>
+        <rect x="60" width="30" height="150" fill="#FFF"/>
+        <rect y="60" width="150" height="30" fill="#FFF"/>
+        <rect x="66" width="18" height="150" fill="#D7141A"/>
+        <rect y="66" width="150" height="18" fill="#D7141A"/>
+      </g>
+      <!-- Shield of Arms on Fly -->
+      <g transform="translate(225, 75) scale(0.55)">
+        <path d="M -30,-45 L 30,-45 L 30,20 C 30,45 0,55 0,55 C 0,55 -30,45 -30,20 Z" fill="#FFFFFF" stroke="#000" stroke-width="2"/>
+        <rect x="-30" y="-45" width="60" height="20" fill="#D7141A"/>
+        <circle cx="0" cy="-35" r="5" fill="#FFD700"/>
+        <!-- Cross dividing quarters -->
+        <line x1="0" y1="-25" x2="0" y2="52" stroke="#D7141A" stroke-width="4"/>
+        <line x1="-30" y1="5" x2="30" y2="5" stroke="#D7141A" stroke-width="4"/>
+        <!-- Palm and Dove icons -->
+        <circle cx="-15" cy="-10" r="5" fill="#2E7D32"/>
+        <circle cx="15" cy="-10" r="5" fill="#FFB81C"/>
+        <circle cx="-15" cy="25" r="5" fill="#795548"/>
+        <circle cx="15" cy="25" r="5" fill="#90CAF9"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ma",
+    name: "Morocco",
+    code: "ma",
+    continent: "Africa",
+    capital: "Rabat",
+    difficulty: "easy",
+    mindBlowingFact: "Morocco is home to the University of al-Qarawiyyin in Fez, founded in 859 AD by a remarkable woman named Fatima al-Fihri. It is recognized by UNESCO and Guinness as the oldest continually operating degree-granting higher education institution in the world!",
+    flagSymbolism: "The deep red field has historical roots going back to the Alaouite dynasty in the 17th century. In the center is the iconic green five-pointed star known as the 'Seal of Solomon' (Khatam Suleiman), representing the five pillars of Islam, wisdom, health, and peace. The green color represents Islam and paradise.",
+    bonusTrivia: "Morocco was the very first foreign country in the world to formally recognize the newly formed United States of America as an independent nation in 1777.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="200" fill="#C1272D"/>
+      <!-- Green Pentagram (Seal of Solomon) -->
+      <g transform="translate(150, 100)" stroke="#006233" stroke-width="6" fill="none" stroke-linejoin="round">
+        <polygon points="0,-48 28,40 -46,-15 46,-15 -28,40"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "co",
+    name: "Colombia",
+    code: "co",
+    continent: "Americas",
+    capital: "Bogotá",
+    difficulty: "easy",
+    mindBlowingFact: "Colombia has the highest biodiversity of bird species on planet Earth! With over 1,950 documented bird species (about 20% of all the bird species on the globe), Colombia is known as the world capital of birds.",
+    flagSymbolism: "The top yellow stripe occupies half the entire flag (ratio 2:1:1), symbolizing the sovereign gold, rich mineral soil, agricultural harvest, and sovereignty. The blue stripe represents the two oceans (Atlantic and Pacific) that wash Colombia's shores. The red stripe honors the martyrs who fought for independence.",
+    bonusTrivia: "Colombia is home to 'Caño Cristales' (the River of Five Colors), an aquatic marvel where endemic aquatic plants turn the river vibrant shades of crimson, yellow, green, blue, and black between seasons.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="100" fill="#FCD116"/>
+      <rect y="100" width="300" height="50" fill="#003893"/>
+      <rect y="150" width="300" height="50" fill="#CE1126"/>
+    </svg>`
+  },
+  {
+    id: "se",
+    name: "Sweden",
+    code: "se",
+    continent: "Europe",
+    capital: "Stockholm",
+    difficulty: "easy",
+    mindBlowingFact: "Sweden is so exceptionally efficient at recycling waste that its waste-to-energy incineration plants ran out of trash! It famously began importing hundreds of thousands of tons of garbage from other European countries to keep heating systems and electrical turbines running.",
+    flagSymbolism: "The Swedish flag features a yellow Scandinavian cross shifted to the hoist on a field of celestial blue. Legend traces the colors to King Eric IX seeing a golden cross appear in the blue sky upon landing in Finland during the 1157 crusade. The colors also match Sweden's royal coat of arms (Three Crowns on blue).",
+    bonusTrivia: "Sweden's capital, Stockholm, is built across 14 islands connected by 57 bridges, earning it the moniker 'Venice of the North'.",
+    svg: `<svg viewBox="0 0 300 188" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="188" fill="#006AA7"/>
+      <rect x="94" width="38" height="188" fill="#FECC00"/>
+      <rect y="75" width="300" height="38" fill="#FECC00"/>
+    </svg>`
+  },
+  {
+    id: "gb",
+    name: "United Kingdom",
+    code: "gb",
+    continent: "Europe",
+    capital: "London",
+    difficulty: "easy",
+    mindBlowingFact: "The iconic Queen of the United Kingdom (and now King Charles III) has never possessed a passport or a driver's license! Because British passports and driving permits are issued in the name of the reigning monarch, the monarch legally cannot issue one to themselves.",
+    flagSymbolism: "The 'Union Jack' is a masterful heraldic composite of three historical patron-saint crosses: the red upright Cross of Saint George (England), the white diagonal Saltire of Saint Andrew (Scotland), and the red diagonal Saltire of Saint Patrick (Ireland). Wales is not represented because it had already been united with England when the first Union flag was struck in 1606.",
+    bonusTrivia: "Big Ben is actually the nickname of the giant 13.7-ton bell inside the clock tower, while the tower itself was officially renamed the 'Elizabeth Tower' in 2012.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="150" fill="#012169"/>
+      <!-- St Andrew & St Patrick diagonals -->
+      <polygon points="0,0 300,150 300,126 30,0 0,0" fill="#FFFFFF"/>
+      <polygon points="0,150 300,0 300,24 30,150 0,150" fill="#FFFFFF"/>
+      <polygon points="0,0 300,150 300,136 20,0" fill="#C8102E"/>
+      <polygon points="0,150 300,0 300,14 20,150" fill="#C8102E"/>
+      <!-- St George Cross -->
+      <rect x="120" width="60" height="150" fill="#FFFFFF"/>
+      <rect y="45" width="300" height="60" fill="#FFFFFF"/>
+      <rect x="132" width="36" height="150" fill="#C8102E"/>
+      <rect y="57" width="300" height="36" fill="#C8102E"/>
+    </svg>`
+  },
+  {
+    id: "us",
+    name: "United States",
+    code: "us",
+    continent: "Americas",
+    capital: "Washington, D.C.",
+    difficulty: "easy",
+    mindBlowingFact: "The current 50-star design of the American flag was created in 1958 as a high school history project by 17-year-old student Robert G. Heft! His teacher originally gave his flag design a 'B-minus', but promised to change the grade to an 'A' if President Dwight D. Eisenhower accepted it. Heft submitted it to the White House, and Eisenhower chose it out of thousands of submissions!",
+    flagSymbolism: "Known as 'The Stars and Stripes'. The 50 five-pointed white stars represent the 50 sovereign states, while the 13 alternating red and white stripes represent the 13 original British colonies that declared independence in 1776. Red stands for valor and hardiness, white for purity and innocence, and blue for vigilance, perseverance, and justice.",
+    bonusTrivia: "Six American flags have been planted on the Moon during the Apollo missions. Due to unfiltered ultraviolet solar radiation, all of them have likely bleached pure white today.",
+    svg: `<svg viewBox="0 0 300 158" xmlns="http://www.w3.org/2000/svg">
+      <!-- 13 Stripes -->
+      <rect width="300" height="158" fill="#B22234"/>
+      <rect y="12.1" width="300" height="12.1" fill="#FFFFFF"/>
+      <rect y="36.4" width="300" height="12.1" fill="#FFFFFF"/>
+      <rect y="60.7" width="300" height="12.1" fill="#FFFFFF"/>
+      <rect y="85.0" width="300" height="12.1" fill="#FFFFFF"/>
+      <rect y="109.3" width="300" height="12.1" fill="#FFFFFF"/>
+      <rect y="133.6" width="300" height="12.1" fill="#FFFFFF"/>
+      <!-- Blue Canton -->
+      <rect width="120" height="85" fill="#3C3B6E"/>
+      <!-- Grid of stars representation -->
+      <g fill="#FFFFFF" transform="scale(0.85) translate(8, 6)">
+        <circle cx="15" cy="12" r="3"/><circle cx="40" cy="12" r="3"/><circle cx="65" cy="12" r="3"/><circle cx="90" cy="12" r="3"/><circle cx="115" cy="12" r="3"/>
+        <circle cx="27" cy="24" r="3"/><circle cx="52" cy="24" r="3"/><circle cx="77" cy="24" r="3"/><circle cx="102" cy="24" r="3"/>
+        <circle cx="15" cy="36" r="3"/><circle cx="40" cy="36" r="3"/><circle cx="65" cy="36" r="3"/><circle cx="90" cy="36" r="3"/><circle cx="115" cy="36" r="3"/>
+        <circle cx="27" cy="48" r="3"/><circle cx="52" cy="48" r="3"/><circle cx="77" cy="48" r="3"/><circle cx="102" cy="48" r="3"/>
+        <circle cx="15" cy="60" r="3"/><circle cx="40" cy="60" r="3"/><circle cx="65" cy="60" r="3"/><circle cx="90" cy="60" r="3"/><circle cx="115" cy="60" r="3"/>
+        <circle cx="27" cy="72" r="3"/><circle cx="52" cy="72" r="3"/><circle cx="77" cy="72" r="3"/><circle cx="102" cy="72" r="3"/>
+        <circle cx="15" cy="84" r="3"/><circle cx="40" cy="84" r="3"/><circle cx="65" cy="84" r="3"/><circle cx="90" cy="84" r="3"/><circle cx="115" cy="84" r="3"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "ph",
+    name: "Philippines",
+    code: "ph",
+    continent: "Asia",
+    capital: "Manila",
+    difficulty: "medium",
+    mindBlowingFact: "The Philippines flag is the ONLY national flag on Earth with a unique wartime transformation: in peacetime, the blue stripe is flown on top, but if the country enters a state of war, the flag is flipped upside-down so the red stripe flies on top!",
+    flagSymbolism: "The royal blue band signifies peace, truth, and justice; the scarlet red band represents patriotism and valor; the white equilateral triangle stands for liberty, equality, and fraternity. Inside the triangle is a golden sun with eight rays (representing the eight provinces that first rose against Spain) and three golden five-pointed stars (representing the three island groups: Luzon, Visayas, and Mindanao).",
+    bonusTrivia: "The Philippines is an archipelago composed of 7,641 islands, of which only about 2,000 are inhabited.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="75" fill="#0038A8"/>
+      <rect y="75" width="300" height="75" fill="#CE1126"/>
+      <!-- White Equilateral Triangle -->
+      <polygon points="0,0 130,75 0,150" fill="#FFFFFF"/>
+      <!-- Golden Sun & 3 Stars -->
+      <g transform="translate(45, 75)" fill="#FCD116">
+        <circle cx="0" cy="0" r="14"/>
+        <!-- 8 Rays -->
+        <g stroke="#FCD116" stroke-width="2.5">
+          <line x1="0" y1="-22" x2="0" y2="22"/>
+          <line x1="-22" y1="0" x2="22" y2="0"/>
+          <line x1="-15" y1="-15" x2="15" y2="15"/>
+          <line x1="-15" y1="15" x2="15" y2="-15"/>
+        </g>
+      </g>
+      <!-- 3 Corner Stars -->
+      <g fill="#FCD116">
+        <polygon points="15,20 17,25 22,25 18,28 19,33 15,30 11,33 12,28 8,25 13,25"/>
+        <polygon points="15,120 17,125 22,125 18,128 19,133 15,130 11,133 12,128 8,125 13,125"/>
+        <polygon points="108,70 110,75 115,75 111,78 112,83 108,80 104,83 105,78 101,75 106,75"/>
+      </g>
+    </svg>`
+  },
+  {
+    id: "de",
+    name: "Germany",
+    code: "de",
+    continent: "Europe",
+    capital: "Berlin",
+    difficulty: "easy",
+    mindBlowingFact: "Approximately 70% of Germany's famous Autobahn highway network has no permanent speed limit (merely an advisory recommended speed of 130 km/h / 80 mph)! Furthermore, running out of fuel on the Autobahn is illegal, as it is considered a preventable safety hazard.",
+    flagSymbolism: "The tricolor of black, red, and gold dates back to the uniform colors of the Lützow Free Corps volunteers in the Napoleonic Wars (black coats with red facings and gold brass buttons), popularized as the motto: 'Out of the blackness of servitude, through bloody battle, to the golden light of freedom'.",
+    bonusTrivia: "Germany has over 1,500 distinct traditional varieties of sausages (Wurst) and more than 3,200 varieties of freshly baked bread.",
+    svg: `<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="60" fill="#000000"/>
+      <rect y="60" width="300" height="60" fill="#DD0000"/>
+      <rect y="120" width="300" height="60" fill="#FFCE00"/>
+    </svg>`
+  },
+  {
+    id: "fr",
+    name: "France",
+    code: "fr",
+    continent: "Europe",
+    capital: "Paris",
+    difficulty: "easy",
+    mindBlowingFact: "Because of its overseas territories around the globe (such as French Polynesia, Réunion, Guadeloupe, and French Guiana), France spans 12 different time zones—more than any other single nation on Earth (including Russia and the United States)! It is also the most visited country in the world.",
+    flagSymbolism: "The famous 'Tricolore' combines the traditional heraldic colors of Paris (blue and red) wrapping around royal white, uniting the capital's revolutionaries with the French state. Adopted during the French Revolution in 1794, its three bands also resonate with the timeless motto: 'Liberté, Égalité, Fraternité'.",
+    bonusTrivia: "In France, it is legally permissible under strict conditions to marry a deceased person (posthumous marriage), provided evidence proves the couple intended to marry before one died.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="200" fill="#002395"/>
+      <rect x="100" width="100" height="200" fill="#FFFFFF"/>
+      <rect x="200" width="100" height="200" fill="#ED2939"/>
+    </svg>`
+  },
+  {
+    id: "it",
+    name: "Italy",
+    code: "it",
+    continent: "Europe",
+    capital: "Rome",
+    difficulty: "easy",
+    mindBlowingFact: "Italy is home to 60 UNESCO World Heritage Sites—the greatest number of any country in the world! Moreover, Italy has two completely sovereign foreign nations nestled entirely inside its geographic borders: San Marino and Vatican City.",
+    flagSymbolism: "Known as 'Il Tricolore'. The green stripe symbolizes the verdant hills and plains of the Italian countryside as well as hope; the white stripe represents the snow-covered Alps and faith; the red stripe honors the blood shed for Italian unification (Risorgimento) and charity.",
+    bonusTrivia: "Over 3,000 euros in coins are tossed into Rome's Trevi Fountain every single day (nearly $1.5 million per year), which is collected nightly and donated to support charity food banks.",
+    svg: `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="200" fill="#009246"/>
+      <rect x="100" width="100" height="200" fill="#FFFFFF"/>
+      <rect x="200" width="100" height="200" fill="#CE2B37"/>
+    </svg>`
+  },
+  {
+    id: "ki",
+    name: "Kiribati",
+    code: "ki",
+    continent: "Oceania",
+    capital: "South Tarawa",
+    difficulty: "hard",
+    mindBlowingFact: "Kiribati is the only country in the world situated in all four hemispheres simultaneously (Northern, Southern, Eastern, and Western)! It is also the very first sovereign nation on Earth to welcome the sunrise of each new calendar day in the UTC+14 time zone.",
+    flagSymbolism: "The upper half depicts a red field with a majestic golden frigatebird (representing command of the sea, freedom, and Kiribati cultural dance) flying proudly over a rising golden sun with 17 rays (for the 16 Gilbert Islands plus Banaba). The lower half features six undulating white and blue wavy stripes representing the Pacific Ocean.",
+    bonusTrivia: "Because sea levels threaten to submerge its low-lying coral atolls, Kiribati purchased 20 square kilometers of land in Fiji in 2014 as an emergency sanctuary for its citizens.",
+    svg: `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+      <rect width="300" height="75" fill="#DE2010"/>
+      <!-- 6 Wavy Stripes below -->
+      <g fill="none" stroke-width="12.5">
+        <path d="M 0,81 Q 37.5,73 75,81 T 150,81 T 225,81 T 300,81" stroke="#FFFFFF"/>
+        <path d="M 0,93.5 Q 37.5,85.5 75,93.5 T 150,93.5 T 225,93.5 T 300,93.5" stroke="#005BBB"/>
+        <path d="M 0,106 Q 37.5,98 75,106 T 150,106 T 225,106 T 300,106" stroke="#FFFFFF"/>
+        <path d="M 0,118.5 Q 37.5,110.5 75,118.5 T 150,118.5 T 225,118.5 T 300,118.5" stroke="#005BBB"/>
+        <path d="M 0,131 Q 37.5,123 75,131 T 150,131 T 225,131 T 300,131" stroke="#FFFFFF"/>
+        <path d="M 0,143.5 Q 37.5,135.5 75,143.5 T 150,143.5 T 225,143.5 T 300,143.5" stroke="#005BBB"/>
+      </g>
+      <!-- Golden Sun & Frigatebird -->
+      <g transform="translate(150, 75)" fill="#FFD100">
+        <circle cx="0" cy="0" r="25"/>
+        <!-- Sunrays -->
+        <g stroke="#FFD100" stroke-width="3">
+          <line x1="0" y1="0" x2="0" y2="-38"/>
+          <line x1="0" y1="0" x2="-26" y2="-28"/>
+          <line x1="0" y1="0" x2="26" y2="-28"/>
+          <line x1="0" y1="0" x2="-38" y2="-12"/>
+          <line x1="0" y1="0" x2="38" y2="-12"/>
+        </g>
+        <!-- Frigatebird silhouette flying above -->
+        <path d="M -40,-48 Q -10,-60 0,-42 Q 10,-60 40,-48 Q 15,-42 0,-32 Q -15,-42 -40,-48 Z"/>
+      </g>
+    </svg>`
+  }
+];
+
+// Helper to get random choices for multiple choice questions
+function getRandomChoices(correctCountry, count = 4) {
+  const choices = [correctCountry];
+  const pool = COUNTRIES_DATA.filter(c => c.id !== correctCountry.id);
+  
+  // Shuffle pool
+  const shuffled = [...pool].sort(() => 0.5 - Math.random());
+  
+  for (let i = 0; i < count - 1; i++) {
+    choices.push(shuffled[i]);
+  }
+  
+  // Shuffle choices so correct answer isn't always at index 0
+  return choices.sort(() => 0.5 - Math.random());
+}
+
+// Helper to get random capital choices for Capital Guessing mode
+function getRandomCapitalChoices(correctCountry, count = 4) {
+  const choices = [{
+    id: correctCountry.id,
+    name: correctCountry.capital,
+    countryName: correctCountry.name,
+    isCorrect: true
+  }];
+  const pool = COUNTRIES_DATA.filter(c => c.id !== correctCountry.id && c.capital !== correctCountry.capital);
+  const shuffled = [...pool].sort(() => 0.5 - Math.random());
+  
+  for (let i = 0; i < count - 1 && i < shuffled.length; i++) {
+    choices.push({
+      id: shuffled[i].id,
+      name: shuffled[i].capital,
+      countryName: shuffled[i].name,
+      isCorrect: false
+    });
+  }
+  return choices.sort(() => 0.5 - Math.random());
+}
+
+// Helper to get authentic real flag markup with graceful fallback
+function getRealFlagHtml(country, extraClass = '') {
+  const code = country.code.toLowerCase();
+  return `<img src="https://flagcdn.com/${code}.svg" 
+               alt="${country.name} Flag" 
+               class="real-flag-img ${extraClass}" 
+               loading="eager" 
+               onerror="this.onerror=null; this.src='https://flagcdn.com/w640/${code}.png';" />`;
+}
+
+</script>
+  <script>
+// Procedural Web Audio API sound synthesizer
+// Provides rich haptic-like retro and arcade sound effects without any external files
+
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = localStorage.getItem('flagquest_muted') === 'true';
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    localStorage.setItem('flagquest_muted', this.muted);
+    return this.muted;
+  }
+
+  playTap() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const t = this.ctx.currentTime;
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(600, t);
+    osc.frequency.exponentialRampToValueAtTime(300, t + 0.05);
+
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.05);
+  }
+
+  playCorrect() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 arpeggio
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const noteTime = t + idx * 0.07;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, noteTime);
+
+      gain.gain.setValueAtTime(0, noteTime);
+      gain.gain.linearRampToValueAtTime(0.18, noteTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.28);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(noteTime);
+      osc.stop(noteTime + 0.3);
+    });
+  }
+
+  playWrong() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.linearRampToValueAtTime(110, t + 0.22);
+
+    gain.gain.setValueAtTime(0.15, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.25);
+  }
+
+  playStreak() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const notes = [440, 554.37, 659.25, 880, 1108.73]; // A Major bright chime
+
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const noteTime = t + idx * 0.06;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, noteTime);
+
+      gain.gain.setValueAtTime(0, noteTime);
+      gain.gain.linearRampToValueAtTime(0.2, noteTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, noteTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(noteTime);
+      osc.stop(noteTime + 0.38);
+    });
+  }
+
+  playHint() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(350, t);
+    osc.frequency.exponentialRampToValueAtTime(800, t + 0.15);
+
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.15);
+  }
+
+  playFanfare() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+
+    const chords = [
+      { t: 0.0, freqs: [523.25, 659.25, 783.99] }, // C
+      { t: 0.2, freqs: [587.33, 739.99, 880.00] }, // D
+      { t: 0.4, freqs: [659.25, 830.61, 987.77] }, // E
+      { t: 0.65, freqs: [783.99, 987.77, 1318.51, 1567.98] } // G Major triumphant
+    ];
+
+    const baseTime = this.ctx.currentTime;
+
+    chords.forEach(chord => {
+      chord.freqs.forEach(freq => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const startTime = baseTime + chord.t;
+        const dur = chord.t === 0.65 ? 0.7 : 0.18;
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0, startTime);
+        gain.gain.linearRampToValueAtTime(0.15, startTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(startTime);
+        osc.stop(startTime + dur + 0.05);
+      });
+    });
+  }
+}
+
+const sfx = new SoundFX();
+
+</script>
+  <script>
+// Flag Guess Quest - Main Game Engine
+// Includes Authentic Real Flags, Dynamic Answer VFX, Capital Guessing Mode & Factbook
+
+// Confetti Particle Engine
+class ConfettiCannon {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+    this.running = false;
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  }
+
+  resize() {
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+  }
+
+  burst(count = 60) {
+    const colors = ['#38bdf8', '#fbbf24', '#10b981', '#f43f5e', '#a855f7', '#ec4899', '#ffffff'];
+    const originX = this.canvas.width / 2;
+    const originY = this.canvas.height / 2;
+
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 12 + 6;
+      this.particles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 10,
+        alpha: 1,
+        decay: Math.random() * 0.015 + 0.01
+      });
+    }
+
+    if (!this.running) {
+      this.running = true;
+      this.loop();
+    }
+  }
+
+  loop() {
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28; // gravity
+      p.rotation += p.rotationSpeed;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+
+      this.ctx.save();
+      this.ctx.globalAlpha = p.alpha;
+      this.ctx.translate(p.x, p.y);
+      this.ctx.rotate((p.rotation * Math.PI) / 180);
+      this.ctx.fillStyle = p.color;
+      this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      this.ctx.restore();
+    }
+
+    if (this.particles.length > 0) {
+      requestAnimationFrame(() => this.loop());
+    } else {
+      this.running = false;
+    }
+  }
+}
+
+// Game State Management
+class FlagQuestGame {
+  constructor() {
+    this.mode = 'classic'; // 'classic' | 'capital' | 'blitz' | 'mystery'
+    this.currentRound = 0;
+    this.totalRounds = 10;
+    this.score = 0;
+    this.streak = 0;
+    this.maxStreak = 0;
+    this.currentQuestion = null;
+    this.questionsQueue = [];
+    this.timer = null;
+    this.timeLeft = 60;
+    this.hintUsed = false;
+    this.hintStage = 0;
+    this.answered = false;
+    this.isFactbookModalOpen = false;
+
+    // Elements
+    this.confetti = new ConfettiCannon(document.getElementById('confetti-canvas'));
+    this.initDOM();
+    this.bindEvents();
+    this.renderFactbook();
+    this.startNewGame();
+  }
+
+  initDOM() {
+    this.dom = {
+      score: document.getElementById('stat-score'),
+      round: document.getElementById('stat-round'),
+      streakPill: document.getElementById('streak-pill'),
+      streakCount: document.getElementById('streak-count'),
+      timerStat: document.getElementById('stat-timer-container'),
+      timerVal: document.getElementById('stat-timer-val'),
+      progressBar: document.getElementById('progress-bar'),
+      flagFrame: document.getElementById('flag-frame'),
+      flagSvgContainer: document.getElementById('flag-svg-container'),
+      countryHighlight: document.getElementById('country-highlight'),
+      questionTitle: document.querySelector('.question-title'),
+      clueBadge: document.getElementById('clue-badge'),
+      clueText: document.getElementById('clue-text'),
+      hintBtn: document.getElementById('hint-btn'),
+      optionsGrid: document.getElementById('options-grid'),
+      factOverlay: document.getElementById('fact-overlay'),
+      factBadge: document.getElementById('fact-badge'),
+      factCountryName: document.getElementById('fact-country-name'),
+      factMeta: document.getElementById('fact-meta'),
+      factContent: document.getElementById('fact-content'),
+      factSymbolism: document.getElementById('fact-symbolism'),
+      factNextBtn: document.getElementById('fact-next-btn'),
+      gamePlayView: document.getElementById('game-play-view'),
+      gameOverView: document.getElementById('game-over-view'),
+      factbookView: document.getElementById('factbook-view'),
+      soundBtn: document.getElementById('sound-btn'),
+      finalScore: document.getElementById('final-score'),
+      finalStreak: document.getElementById('final-streak'),
+      rankTitle: document.getElementById('rank-title'),
+      factbookSearch: document.getElementById('factbook-search'),
+      factbookGrid: document.getElementById('factbook-grid'),
+      vfxFlash: document.getElementById('vfx-flash')
+    };
+
+    // Update sound icon state
+    this.updateSoundIcon();
+  }
+
+  bindEvents() {
+    // Mode navigation tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.mode;
+        sfx.playTap();
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        if (mode === 'factbook') {
+          this.showFactbook();
+        } else {
+          this.mode = mode;
+          this.showGameView();
+          this.startNewGame();
+        }
+      });
+    });
+
+    // Sound toggle
+    this.dom.soundBtn.addEventListener('click', () => {
+      sfx.toggleMute();
+      this.updateSoundIcon();
+      sfx.playTap();
+    });
+
+    // Next round button in fact modal
+    this.dom.factNextBtn.addEventListener('click', () => {
+      sfx.playTap();
+      this.closeFactModal();
+      if (!this.isFactbookModalOpen) {
+        this.nextRound();
+      }
+      this.isFactbookModalOpen = false;
+    });
+
+    // Hint button
+    this.dom.hintBtn.addEventListener('click', () => {
+      this.useHint();
+    });
+
+    // Restart button in game over screen
+    document.getElementById('play-again-btn').addEventListener('click', () => {
+      sfx.playTap();
+      this.startNewGame();
+    });
+
+    // Factbook search input
+    this.dom.factbookSearch.addEventListener('input', (e) => {
+      this.filterFactbook(e.target.value);
+    });
+
+    // Keyboard shortcuts (1, 2, 3, 4, Enter/Space, H)
+    window.addEventListener('keydown', (e) => {
+      if (this.dom.factOverlay.classList.contains('active')) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.dom.factNextBtn.click();
+        }
+        return;
+      }
+
+      if (!this.answered) {
+        const keyMap = { '1': 0, '2': 1, '3': 2, '4': 3 };
+        if (keyMap[e.key] !== undefined) {
+          const btn = this.dom.optionsGrid.children[keyMap[e.key]];
+          if (btn) btn.click();
+        }
+        if (e.key.toLowerCase() === 'h') {
+          this.useHint();
+        }
+      }
+    });
+  }
+
+  updateSoundIcon() {
+    this.dom.soundBtn.textContent = sfx.muted ? '🔇' : '🔊';
+  }
+
+  showGameView() {
+    this.dom.gamePlayView.style.display = 'block';
+    this.dom.gameOverView.style.display = 'none';
+    this.dom.factbookView.classList.remove('active');
+  }
+
+  showFactbook() {
+    if (this.timer) clearInterval(this.timer);
+    this.dom.gamePlayView.style.display = 'none';
+    this.dom.gameOverView.style.display = 'none';
+    this.dom.factbookView.classList.add('active');
+  }
+
+  startNewGame() {
+    this.currentRound = 0;
+    this.score = 0;
+    this.streak = 0;
+    this.maxStreak = 0;
+    this.answered = false;
+    this.hintStage = 0;
+    this.isFactbookModalOpen = false;
+
+    // Reset views
+    this.showGameView();
+    this.updateStats();
+
+    // Prepare questions queue
+    this.questionsQueue = [...COUNTRIES_DATA].sort(() => 0.5 - Math.random());
+
+    if (this.mode === 'blitz') {
+      this.totalRounds = 999;
+      this.timeLeft = 60;
+      this.dom.timerStat.style.display = 'flex';
+      this.startBlitzTimer();
+    } else {
+      this.totalRounds = 10;
+      this.dom.timerStat.style.display = 'none';
+      if (this.timer) clearInterval(this.timer);
+    }
+
+    this.nextRound();
+  }
+
+  startBlitzTimer() {
+    if (this.timer) clearInterval(this.timer);
+    this.dom.timerVal.textContent = `${this.timeLeft}s`;
+
+    this.timer = setInterval(() => {
+      this.timeLeft--;
+      this.dom.timerVal.textContent = `${this.timeLeft}s`;
+
+      if (this.timeLeft <= 10) {
+        this.dom.timerVal.style.color = '#f43f5e';
+      } else {
+        this.dom.timerVal.style.color = '#38bdf8';
+      }
+
+      if (this.timeLeft <= 0) {
+        clearInterval(this.timer);
+        this.endGame();
+      }
+    }, 1000);
+  }
+
+  nextRound() {
+    if (this.mode !== 'blitz' && this.currentRound >= this.totalRounds) {
+      this.endGame();
+      return;
+    }
+
+    this.currentRound++;
+    this.answered = false;
+    this.hintStage = 0;
+    this.hintUsed = false;
+
+    // Pull next country
+    if (this.questionsQueue.length === 0) {
+      this.questionsQueue = [...COUNTRIES_DATA].sort(() => 0.5 - Math.random());
+    }
+    const targetCountry = this.questionsQueue.pop();
+
+    // Generate choices based on mode (Capital Guessing vs Flag Guessing)
+    let choices;
+    if (this.mode === 'capital') {
+      choices = getRandomCapitalChoices(targetCountry, 4);
+    } else {
+      choices = getRandomChoices(targetCountry, 4);
+    }
+
+    this.currentQuestion = {
+      country: targetCountry,
+      choices: choices
+    };
+
+    this.renderQuestion();
+    this.updateStats();
+  }
+
+  renderQuestion() {
+    const c = this.currentQuestion.country;
+
+    // Real Flag Presentation (Official Vector / High-res with fallback)
+    this.dom.flagSvgContainer.innerHTML = getRealFlagHtml(c);
+
+    // Mode-specific prompts and visual styles
+    if (this.mode === 'capital') {
+      this.dom.flagFrame.classList.remove('blurred');
+      this.dom.clueBadge.textContent = '🏛️ Capital Quiz';
+      this.dom.countryHighlight.style.display = 'inline-flex';
+      this.dom.countryHighlight.innerHTML = `🚩 Country: <b>${c.name}</b>`;
+      this.dom.questionTitle.textContent = `What is the capital of ${c.name}?`;
+      this.dom.clueText.textContent = 'Need a clue? Tap "Get Hint" for continent or letter.';
+    } else if (this.mode === 'mystery') {
+      this.dom.flagFrame.classList.add('blurred');
+      this.dom.clueBadge.textContent = '🔍 Silhouette Blurred';
+      this.dom.countryHighlight.style.display = 'none';
+      this.dom.questionTitle.textContent = 'Which country does this flag belong to?';
+      this.dom.clueText.textContent = `Continent: ${c.continent}. Tap Hint to reveal more clues!`;
+    } else {
+      // Classic / Blitz
+      this.dom.flagFrame.classList.remove('blurred');
+      this.dom.clueBadge.textContent = `🌍 ${c.continent}`;
+      this.dom.countryHighlight.style.display = 'none';
+      this.dom.questionTitle.textContent = 'Which country does this flag belong to?';
+      this.dom.clueText.textContent = 'Need a clue? Tap "Get Hint" for capital or letter.';
+    }
+
+    // Reset Hint Button
+    this.dom.hintBtn.disabled = false;
+    this.dom.hintBtn.textContent = '💡 Get Hint (-20 pts)';
+
+    // Render Options
+    this.dom.optionsGrid.innerHTML = '';
+    const keys = ['1', '2', '3', '4'];
+
+    this.currentQuestion.choices.forEach((choice, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `
+        <span>${choice.name}</span>
+        <span class="opt-key">${keys[idx]}</span>
+      `;
+
+      btn.addEventListener('click', () => this.handleAnswer(choice, btn));
+      this.dom.optionsGrid.appendChild(btn);
+    });
+  }
+
+  useHint() {
+    if (this.answered || this.dom.hintBtn.disabled) return;
+    sfx.playHint();
+    this.hintUsed = true;
+    this.hintStage++;
+
+    const c = this.currentQuestion.country;
+
+    if (this.mode === 'capital') {
+      // Capital Mode Clues
+      if (this.hintStage === 1) {
+        this.dom.clueText.textContent = `🌍 Continent: ${c.continent}`;
+        this.dom.hintBtn.textContent = '💡 First Letter (-20 pts)';
+      } else if (this.hintStage === 2) {
+        this.dom.clueText.textContent = `🌍 ${c.continent} | Starts with "${c.capital.charAt(0)}" (${c.capital.length} letters)`;
+        this.dom.hintBtn.disabled = true;
+        this.dom.hintBtn.textContent = 'Max Hints Used';
+      }
+    } else {
+      // Flag Mode Clues
+      if (this.hintStage === 1) {
+        this.dom.clueText.textContent = `🏛️ Capital: ${c.capital}`;
+        this.dom.hintBtn.textContent = '💡 First Letter (-20 pts)';
+        if (this.mode === 'mystery') {
+          this.dom.flagFrame.classList.remove('blurred');
+        }
+      } else if (this.hintStage === 2) {
+        this.dom.clueText.textContent = `🏛️ ${c.capital} | Starts with "${c.name.charAt(0)}" (${c.name.length} letters)`;
+        this.dom.hintBtn.disabled = true;
+        this.dom.hintBtn.textContent = 'Max Hints Used';
+      }
+    }
+  }
+
+  handleAnswer(selectedOption, buttonEl) {
+    if (this.answered) return;
+    this.answered = true;
+
+    // Check correctness based on mode
+    let isCorrect;
+    if (this.mode === 'capital') {
+      isCorrect = (selectedOption.isCorrect === true) || (selectedOption.name === this.currentQuestion.country.capital);
+    } else {
+      isCorrect = selectedOption.id === this.currentQuestion.country.id;
+    }
+
+    const allBtns = this.dom.optionsGrid.querySelectorAll('.option-btn');
+    allBtns.forEach(btn => btn.disabled = true);
+
+    if (isCorrect) {
+      // --- CORRECT ANSWER EFFECTS ---
+      buttonEl.classList.add('correct');
+      sfx.playCorrect();
+      this.streak++;
+      if (this.streak > this.maxStreak) this.maxStreak = this.streak;
+
+      // Green screen vignette flash
+      if (this.dom.vfxFlash) {
+        this.dom.vfxFlash.className = 'vfx-flash correct';
+        setTimeout(() => { if (this.dom.vfxFlash) this.dom.vfxFlash.className = 'vfx-flash'; }, 500);
+      }
+
+      // Calculate score with streak bonus
+      let points = 100;
+      if (this.hintStage > 0) points -= this.hintStage * 20;
+      const streakMultiplier = Math.min(3, 1 + (this.streak - 1) * 0.2);
+      const earned = Math.round(points * streakMultiplier);
+      this.score += earned;
+
+      // Floating Animated Score Indicator
+      this.spawnScoreFloater(buttonEl, `+${earned}${this.streak >= 2 ? ` 🔥x${streakMultiplier.toFixed(1)}` : ''}`, this.streak >= 2);
+
+      // Celebrate streaks
+      if (this.streak === 3 || this.streak === 5 || this.streak === 10) {
+        sfx.playStreak();
+        this.confetti.burst(65);
+      }
+    } else {
+      // --- INCORRECT ANSWER EFFECTS ---
+      buttonEl.classList.add('wrong');
+      sfx.playWrong();
+      this.streak = 0;
+
+      // Energetic Screen Camera Shake
+      this.dom.gamePlayView.classList.add('screen-shake');
+      setTimeout(() => this.dom.gamePlayView.classList.remove('screen-shake'), 500);
+
+      // Red screen vignette flash
+      if (this.dom.vfxFlash) {
+        this.dom.vfxFlash.className = 'vfx-flash wrong';
+        setTimeout(() => { if (this.dom.vfxFlash) this.dom.vfxFlash.className = 'vfx-flash'; }, 550);
+      }
+
+      // Floating "Streak Lost!" indicator
+      this.spawnScoreFloater(buttonEl, '❌ Streak Reset', false, true);
+
+      // Highlight the correct answer with a beacon glow so the player learns
+      const correctText = this.mode === 'capital' ? this.currentQuestion.country.capital : this.currentQuestion.country.name;
+      allBtns.forEach(btn => {
+        if (btn.textContent.includes(correctText)) {
+          btn.classList.add('reveal-correct');
+        }
+      });
+    }
+
+    this.updateStats();
+
+    // Show fact modal after 650ms
+    setTimeout(() => {
+      this.showFactModal(isCorrect);
+    }, 650);
+  }
+
+  spawnScoreFloater(targetEl, text, isBonus = false, isPenalty = false) {
+    try {
+      const rect = targetEl.getBoundingClientRect();
+      const parentRect = this.dom.gamePlayView.getBoundingClientRect();
+      const floater = document.createElement('div');
+      floater.className = 'score-float' + (isBonus ? ' streak-bonus' : '');
+      if (isPenalty) {
+        floater.style.color = 'var(--accent-rose)';
+        floater.style.textShadow = '0 2px 10px rgba(244, 63, 94, 0.8)';
+      }
+      floater.textContent = text;
+      floater.style.left = `${rect.left - parentRect.left + rect.width / 2 - 40}px`;
+      floater.style.top = `${rect.top - parentRect.top - 8}px`;
+      this.dom.gamePlayView.appendChild(floater);
+      setTimeout(() => floater.remove(), 950);
+    } catch (e) {
+      // Graceful fallback
+    }
+  }
+
+  showFactModal(wasCorrect) {
+    const c = this.currentQuestion.country;
+
+    this.dom.factBadge.className = `fact-badge ${wasCorrect ? 'correct' : 'wrong'}`;
+    this.dom.factBadge.innerHTML = wasCorrect ? '✓ Correct Answer!' : '✗ Nice try!';
+
+    this.dom.factCountryName.textContent = c.name;
+    this.dom.factMeta.innerHTML = `
+      <span>🏛️ <b>Capital:</b> ${c.capital}</span>
+      <span>🌐 <b>Continent:</b> ${c.continent}</span>
+    `;
+
+    this.dom.factContent.textContent = c.mindBlowingFact;
+    this.dom.factSymbolism.textContent = c.flagSymbolism;
+
+    if (this.isFactbookModalOpen) {
+      this.dom.factNextBtn.innerHTML = '<span>Close Profile</span> ➔';
+    } else {
+      this.dom.factNextBtn.innerHTML = '<span>Continue to Next Flag</span> ➔';
+    }
+
+    this.dom.factOverlay.classList.add('active');
+  }
+
+  closeFactModal() {
+    this.dom.factOverlay.classList.remove('active');
+  }
+
+  updateStats() {
+    this.dom.score.textContent = this.score;
+
+    if (this.mode === 'blitz') {
+      this.dom.round.textContent = `Q ${this.currentRound}`;
+      this.dom.progressBar.style.width = `${(this.timeLeft / 60) * 100}%`;
+    } else {
+      this.dom.round.textContent = `${this.currentRound}/${this.totalRounds}`;
+      const pct = (this.currentRound / this.totalRounds) * 100;
+      this.dom.progressBar.style.width = `${pct}%`;
+    }
+
+    // Streak badge
+    this.dom.streakCount.textContent = this.streak;
+    if (this.streak >= 3) {
+      this.dom.streakPill.classList.add('fire');
+      this.dom.streakPill.innerHTML = `🔥 <span id="streak-count">${this.streak}</span> Streak!`;
+    } else {
+      this.dom.streakPill.classList.remove('fire');
+      this.dom.streakPill.innerHTML = `⭐ <span id="streak-count">${this.streak}</span> Streak`;
+    }
+  }
+
+  endGame() {
+    if (this.timer) clearInterval(this.timer);
+    sfx.playFanfare();
+    this.confetti.burst(100);
+
+    this.dom.gamePlayView.style.display = 'none';
+    this.dom.gameOverView.style.display = 'block';
+
+    this.dom.finalScore.textContent = this.score;
+    this.dom.finalStreak.textContent = `🔥 ${this.maxStreak}`;
+    
+    // Rank evaluation
+    let rank = '🌱 Flag Novice';
+    if (this.score >= 1200) rank = '👑 Global Vexillologist Master';
+    else if (this.score >= 900) rank = '🌍 Master Explorer';
+    else if (this.score >= 600) rank = '🗺️ Experienced Cartographer';
+    else if (this.score >= 300) rank = '🧭 Junior Scout';
+
+    this.dom.rankTitle.textContent = rank;
+  }
+
+  renderFactbook(filter = '') {
+    const query = filter.toLowerCase().trim();
+    const filtered = COUNTRIES_DATA.filter(c => 
+      c.name.toLowerCase().includes(query) ||
+      c.continent.toLowerCase().includes(query) ||
+      c.capital.toLowerCase().includes(query) ||
+      c.mindBlowingFact.toLowerCase().includes(query)
+    );
+
+    this.dom.factbookGrid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      this.dom.factbookGrid.innerHTML = `
+        <div class="factbook-empty">
+          🔍 No countries match "<b>${filter}</b>". Try searching by continent, capital, or crazy trivia!
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'factbook-card';
+      card.innerHTML = `
+        <div class="factbook-flag-thumb">${getRealFlagHtml(c)}</div>
+        <div class="factbook-card-name">${c.name}</div>
+        <div class="factbook-card-sub">🏛️ ${c.capital} · 🌍 ${c.continent}</div>
+        <div class="factbook-card-fact"><b>Mind-Blowing:</b> ${c.mindBlowingFact}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        sfx.playTap();
+        this.isFactbookModalOpen = true;
+        this.currentQuestion = { country: c };
+        this.showFactModal(true);
+        this.dom.factBadge.className = 'fact-badge correct';
+        this.dom.factBadge.innerHTML = '📖 Country Profile';
+      });
+
+      this.dom.factbookGrid.appendChild(card);
+    });
+  }
+
+  filterFactbook(query) {
+    this.renderFactbook(query);
+  }
+}
+
+// Start application when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  window.flagQuest = new FlagQuestGame();
+});
+
+</script>
+</body>
+</html>
