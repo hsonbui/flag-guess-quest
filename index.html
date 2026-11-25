@@ -2898,6 +2898,8 @@ class FlagQuestGame {
         this.dom.timerVal.style.color = '#38bdf8';
       }
 
+      this.updateStats();
+
       if (this.timeLeft <= 0) {
         clearInterval(this.timer);
         this.endGame();
