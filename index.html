@@ -175,7 +175,7 @@ body {
 /* Container */
 .main-content {
   width: 100%;
-  max-width: 760px;
+  max-width: 980px;
   padding: 0 20px 40px;
   flex: 1;
 }
@@ -1481,6 +1481,202 @@ body.streak-godlike {
   100% { transform: scale(0.85) rotate(-5deg); opacity: 0; }
 }
 
+/* ==========================================================================
+   iPhone Duo Foldable Dual-Screen UI Architecture
+   ========================================================================== */
+
+.iphone-duo-frame {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 12px;
+  gap: 0;
+  background: linear-gradient(135deg, #1e2029 0%, #111218 50%, #191b24 100%);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 36px;
+  box-shadow: 
+    0 30px 80px -15px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Individual Duo Screen Panels */
+.duo-screen {
+  flex: 1;
+  min-width: 0;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-radius: 26px;
+  padding: 16px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.duo-screen-left {
+  background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 0.82) 70%);
+}
+
+.duo-screen-right {
+  background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.08) 0%, rgba(15, 23, 42, 0.82) 70%);
+}
+
+/* Center Foldable Hinge Crease */
+.duo-crease {
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.duo-crease-line {
+  width: 2px;
+  height: 90%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 15%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.15) 85%,
+    transparent 100%
+  );
+  border-radius: 1px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+}
+
+/* iOS Status Bar */
+.duo-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  height: 28px;
+}
+
+.duo-time {
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-indicators {
+  letter-spacing: 2px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Apple Dynamic Island */
+.duo-island {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.duo-island-pill {
+  background: #000000;
+  color: #f8fafc;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.duo-island-pill:hover {
+  transform: scale(1.05);
+  border-color: var(--accent-cyan);
+}
+
+/* Secondary Screen Status Bar Elements */
+.duo-status-right {
+  justify-content: space-between;
+}
+
+.duo-tier-tag {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.duo-tier-tag.tier-medium {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.duo-tier-tag.tier-hard {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.duo-quiz-tag {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Responsive Duo Folding (Mobile / Tablet Portrait) */
+@media (max-width: 820px) {
+  .iphone-duo-frame {
+    flex-direction: column;
+    padding: 10px;
+    border-radius: 28px;
+  }
+  .duo-crease {
+    width: 100%;
+    height: 12px;
+    margin: 4px 0;
+  }
+  .duo-crease-line {
+    width: 88%;
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(255, 255, 255, 0.2) 15%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(255, 255, 255, 0.2) 85%,
+      transparent 100%
+    );
+  }
+  .duo-screen {
+    border-radius: 20px;
+    padding: 14px 16px 18px;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 600px) {
   .animal-content-row {
@@ -1565,58 +1761,84 @@ body.streak-godlike {
     <!-- Round Progression Announcement Banner -->
     <div id="round-announcement" class="round-announcement" style="display: none;"></div>
 
-    <!-- Active Gameplay View -->
-    <div id="game-play-view" class="game-card">
+    <!-- Active Gameplay View (iPhone Duo Dual-Pane Architecture) -->
+    <div id="game-play-view" class="game-card iphone-duo-frame">
       
-      <!-- Stats Ribbon -->
-      <div class="stats-ribbon">
-        <div class="stat-item">
-          <span class="stat-label">Score</span>
-          <span id="stat-score" class="stat-value">0</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Round</span>
-          <span id="stat-round" class="stat-value">1/10</span>
-        </div>
-        <div id="stat-timer-container" class="stat-item" style="display: none;">
-          <span class="stat-label">Time</span>
-          <span id="stat-timer-val" class="stat-value" style="color: var(--accent-cyan);">60s</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-label">Streak</span>
-          <span id="streak-pill" class="streak-pill">⭐ <span id="streak-count">0</span> Streak</span>
-        </div>
-      </div>
-
-      <!-- Round Progress Bar -->
-      <div class="progress-track">
-        <div id="progress-bar" class="progress-fill"></div>
-      </div>
-
-      <!-- Flag Presentation Stage -->
-      <div class="flag-stage-container">
-        <div id="flag-frame" class="flag-frame">
-          <div id="flag-svg-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-            <!-- Injected SVG / Real Flag Image -->
+      <!-- iPhone Duo Left Screen: Showcase & Media -->
+      <div class="duo-screen duo-screen-left">
+        <!-- iOS Status Bar with Dynamic Island -->
+        <div class="duo-status-bar">
+          <span class="duo-time">9:41</span>
+          <div class="duo-island">
+            <span id="duo-island-text" class="duo-island-pill">🚩 Flag Quest Duo</span>
           </div>
-          <span id="clue-badge" class="clue-badge">🌍 Worldwide</span>
+          <span class="duo-indicators">5G 📶 🔋</span>
         </div>
-        <!-- Country badge for Capital Guessing Mode -->
-        <div id="country-highlight" class="country-highlight" style="display: none;"></div>
+
+        <!-- Flag Presentation Stage -->
+        <div class="flag-stage-container">
+          <div id="flag-frame" class="flag-frame">
+            <div id="flag-svg-container" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+              <!-- Injected SVG / Real Flag Image -->
+            </div>
+            <span id="clue-badge" class="clue-badge">🌍 Worldwide</span>
+          </div>
+          <!-- Country badge for Capital Guessing Mode -->
+          <div id="country-highlight" class="country-highlight" style="display: none;"></div>
+        </div>
+
+        <!-- Clue & Hint Drawer -->
+        <div class="clue-drawer">
+          <span id="clue-text" class="clue-text">Need a clue? Tap "Get Hint" for capital or letter.</span>
+          <button id="hint-btn" class="hint-btn">💡 Get Hint (-20 pts)</button>
+        </div>
       </div>
 
-      <!-- Clue & Hint Drawer -->
-      <div class="clue-drawer">
-        <span id="clue-text" class="clue-text">Need a clue? Tap "Get Hint" for capital or letter.</span>
-        <button id="hint-btn" class="hint-btn">💡 Get Hint (-20 pts)</button>
+      <!-- Center Foldable Duo Hinge Crease -->
+      <div class="duo-crease" aria-hidden="true">
+        <div class="duo-crease-line"></div>
       </div>
 
-      <!-- Question Title -->
-      <h2 class="question-title">Which country does this flag belong to?</h2>
+      <!-- iPhone Duo Right Screen: Interactive Action & Options -->
+      <div class="duo-screen duo-screen-right">
+        <!-- iOS Secondary Status Bar -->
+        <div class="duo-status-bar duo-status-right">
+          <span id="duo-tier-label" class="duo-tier-tag">🟢 Round 1: Easy</span>
+          <span id="duo-quiz-counter" class="duo-quiz-tag">Quiz 1/10</span>
+        </div>
 
-      <!-- Multiple Choice Options -->
-      <div id="options-grid" class="options-grid">
-        <!-- Rendered by app.js -->
+        <!-- Stats Ribbon -->
+        <div class="stats-ribbon">
+          <div class="stat-item">
+            <span class="stat-label">Score</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Round Progress</span>
+            <span id="stat-round" class="stat-value">Q 1/10</span>
+          </div>
+          <div id="stat-timer-container" class="stat-item" style="display: none;">
+            <span class="stat-label">Time</span>
+            <span id="stat-timer-val" class="stat-value" style="color: var(--accent-cyan);">60s</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Streak</span>
+            <span id="streak-pill" class="streak-pill">⭐ <span id="streak-count">0</span> Streak</span>
+          </div>
+        </div>
+
+        <!-- Round Progress Bar -->
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <!-- Question Title -->
+        <h2 class="question-title">Which country does this flag belong to?</h2>
+
+        <!-- Multiple Choice Options -->
+        <div id="options-grid" class="options-grid">
+          <!-- Rendered by app.js -->
+        </div>
       </div>
 
     </div>
@@ -5720,6 +5942,9 @@ class FlagQuestGame {
       factAnimalImg: document.getElementById('fact-animal-img'),
       factAnimalFact: document.getElementById('fact-animal-fact'),
       roundAnnouncement: document.getElementById('round-announcement'),
+      duoIslandText: document.getElementById('duo-island-text'),
+      duoTierLabel: document.getElementById('duo-tier-label'),
+      duoQuizCounter: document.getElementById('duo-quiz-counter'),
       reviewView: document.getElementById('review-view'),
       reviewEmptyState: document.getElementById('review-empty-state'),
       reviewPracticeCard: document.getElementById('review-practice-card'),
@@ -6086,8 +6311,23 @@ class FlagQuestGame {
       if (this.dom.roundAnnouncement) this.dom.roundAnnouncement.style.display = 'none';
       this.startBlitzTimer();
     } else if (this.mode === 'classic') {
-      // 3-Round Progressive Gauntlet: Round 1 (Easy) -> Round 2 (Medium) -> Round 3 (Hard)
-      this.totalRounds = 3;
+      // 3-Round Progressive Gauntlet: Round 1 (Easy 10Q) -> Round 2 (Medium 10Q) -> Round 3 (Hard 10Q) = 30 Quizzes Total
+      this.totalClassicRounds = 3;
+      this.quizzesPerRound = 10;
+      this.classicRound = 1;
+      this.classicQuizInRound = 0;
+      this.totalRounds = 30;
+
+      // Prepare fresh shuffled pools for each of the 3 rounds
+      const easyPool = [...getCountriesByLevel('easy')].sort(() => 0.5 - Math.random());
+      const medPool = [...getCountriesByLevel('medium')].sort(() => 0.5 - Math.random());
+      const hardPool = [...getCountriesByLevel('hard')].sort(() => 0.5 - Math.random());
+      this.roundQueues = {
+        1: easyPool,
+        2: medPool,
+        3: hardPool
+      };
+
       this.dom.timerStat.style.display = 'none';
       if (this.timer) clearInterval(this.timer);
     } else {
@@ -6130,12 +6370,29 @@ class FlagQuestGame {
   }
 
   nextRound() {
-    if (this.mode !== 'blitz' && this.currentRound >= this.totalRounds) {
+    if (this.mode === 'classic') {
+      this.classicQuizInRound++;
+      if (this.classicQuizInRound > this.quizzesPerRound) {
+        if (this.classicRound < this.totalClassicRounds) {
+          this.classicRound++;
+          this.classicQuizInRound = 1;
+          // Conquered the round! Trigger celebratory fanfare & grand fireworks
+          sfx.playFanfare();
+          this.confetti.grandFireworks(5);
+        } else {
+          // Completed all 3 rounds (30 quizzes)!
+          this.endGame();
+          return;
+        }
+      }
+      this.currentRound = (this.classicRound - 1) * this.quizzesPerRound + this.classicQuizInRound;
+    } else if (this.mode !== 'blitz' && this.currentRound >= this.totalRounds) {
       this.endGame();
       return;
+    } else {
+      this.currentRound++;
     }
 
-    this.currentRound++;
     this.answered = false;
     this.hintStage = 0;
     this.hintUsed = false;
@@ -6143,24 +6400,32 @@ class FlagQuestGame {
     // Select target country based on mode
     let targetCountry;
     if (this.mode === 'classic') {
-      // 3-Round Progressive Mode: Round 1 (Easy), Round 2 (Medium), Round 3 (Hard)
-      const roundTier = this.currentRound === 1 ? 'easy' : this.currentRound === 2 ? 'medium' : 'hard';
-      const tierPool = getCountriesByLevel(roundTier);
-      targetCountry = tierPool[Math.floor(Math.random() * tierPool.length)];
+      const q = this.roundQueues ? this.roundQueues[this.classicRound] : null;
+      if (q && q.length > 0) {
+        targetCountry = q.pop();
+      } else {
+        const roundTier = this.classicRound === 1 ? 'easy' : this.classicRound === 2 ? 'medium' : 'hard';
+        const tierPool = getCountriesByLevel(roundTier);
+        targetCountry = tierPool[Math.floor(Math.random() * tierPool.length)];
+      }
 
       if (this.dom.roundAnnouncement) {
         this.dom.roundAnnouncement.style.display = 'block';
-        if (this.currentRound === 1) {
+        if (this.classicRound === 1) {
           this.dom.roundAnnouncement.className = 'round-announcement round-1';
-          this.dom.roundAnnouncement.innerHTML = '🎯 ROUND 1 OF 3: 🟢 EASY · Global Icons';
-        } else if (this.currentRound === 2) {
+          this.dom.roundAnnouncement.innerHTML = `🎯 ROUND 1 OF 3: 🟢 EASY · Quiz ${this.classicQuizInRound}/10 · Global Icons`;
+        } else if (this.classicRound === 2) {
           this.dom.roundAnnouncement.className = 'round-announcement round-2';
-          this.dom.roundAnnouncement.innerHTML = '🎯 ROUND 2 OF 3: 🟡 MEDIUM · World Explorer';
-          this.confetti.launchRocket(window.innerWidth * 0.3, window.innerWidth * 0.5, window.innerHeight * 0.3, '#fbbf24');
-        } else if (this.currentRound === 3) {
+          this.dom.roundAnnouncement.innerHTML = `🎯 ROUND 2 OF 3: 🟡 MEDIUM · Quiz ${this.classicQuizInRound}/10 · World Explorer`;
+          if (this.classicQuizInRound === 1) {
+            this.confetti.launchRocket(window.innerWidth * 0.3, window.innerWidth * 0.5, window.innerHeight * 0.3, '#fbbf24');
+          }
+        } else if (this.classicRound === 3) {
           this.dom.roundAnnouncement.className = 'round-announcement round-3';
-          this.dom.roundAnnouncement.innerHTML = '🔥 ROUND 3 OF 3: 🔴 HARD · Boss Challenge';
-          this.confetti.launchRocket(window.innerWidth * 0.7, window.innerWidth * 0.5, window.innerHeight * 0.25, '#f43f5e');
+          this.dom.roundAnnouncement.innerHTML = `🔥 ROUND 3 OF 3: 🔴 HARD (BOSS) · Quiz ${this.classicQuizInRound}/10 · Ultimate Challenge`;
+          if (this.classicQuizInRound === 1) {
+            this.confetti.launchRocket(window.innerWidth * 0.7, window.innerWidth * 0.5, window.innerHeight * 0.25, '#f43f5e');
+          }
         }
       }
     } else {
@@ -6499,13 +6764,51 @@ class FlagQuestGame {
   updateStats() {
     this.dom.score.textContent = this.score;
 
-    if (this.mode === 'blitz') {
+    if (this.mode === 'classic') {
+      const tierName = this.classicRound === 1 ? 'Easy' : this.classicRound === 2 ? 'Medium' : 'Hard';
+      const tierEmoji = this.classicRound === 1 ? '🟢' : this.classicRound === 2 ? '🟡' : '🔴';
+      this.dom.round.textContent = `R${this.classicRound}/3 · Q ${this.classicQuizInRound}/10`;
+      const pct = (this.classicQuizInRound / (this.quizzesPerRound || 10)) * 100;
+      this.dom.progressBar.style.width = `${pct}%`;
+
+      if (this.dom.duoTierLabel) {
+        this.dom.duoTierLabel.textContent = `${tierEmoji} Round ${this.classicRound}: ${tierName}`;
+        this.dom.duoTierLabel.className = 'duo-tier-tag' + (this.classicRound === 2 ? ' tier-medium' : this.classicRound === 3 ? ' tier-hard' : '');
+      }
+      if (this.dom.duoQuizCounter) {
+        this.dom.duoQuizCounter.textContent = `Quiz ${this.classicQuizInRound}/10`;
+      }
+      if (this.dom.duoIslandText) {
+        this.dom.duoIslandText.textContent = `🚩 R${this.classicRound} ${tierName} · Q${this.classicQuizInRound}/10`;
+      }
+    } else if (this.mode === 'blitz') {
       this.dom.round.textContent = `Q ${this.currentRound}`;
       this.dom.progressBar.style.width = `${(this.timeLeft / 60) * 100}%`;
+      if (this.dom.duoTierLabel) {
+        this.dom.duoTierLabel.textContent = '⚡ Blitz Mode';
+        this.dom.duoTierLabel.className = 'duo-tier-tag tier-hard';
+      }
+      if (this.dom.duoQuizCounter) {
+        this.dom.duoQuizCounter.textContent = `Q ${this.currentRound}`;
+      }
+      if (this.dom.duoIslandText) {
+        this.dom.duoIslandText.textContent = `⚡ Blitz · ${this.timeLeft}s left`;
+      }
     } else {
       this.dom.round.textContent = `${this.currentRound}/${this.totalRounds}`;
       const pct = (this.currentRound / this.totalRounds) * 100;
       this.dom.progressBar.style.width = `${pct}%`;
+      const modeLabel = this.mode === 'capital' ? '🏛️ Capital' : '🔍 Mystery';
+      if (this.dom.duoTierLabel) {
+        this.dom.duoTierLabel.textContent = modeLabel;
+        this.dom.duoTierLabel.className = 'duo-tier-tag';
+      }
+      if (this.dom.duoQuizCounter) {
+        this.dom.duoQuizCounter.textContent = `Quiz ${this.currentRound}/${this.totalRounds}`;
+      }
+      if (this.dom.duoIslandText) {
+        this.dom.duoIslandText.textContent = `${modeLabel} · Q${this.currentRound}/${this.totalRounds}`;
+      }
     }
 
     // Streak badge
@@ -6540,8 +6843,10 @@ class FlagQuestGame {
     
     // Rank evaluation
     let rank = '🌱 Flag Novice';
-    if (this.score >= 1200) rank = '👑 Global Vexillologist Master';
-    else if (this.score >= 900) rank = '🌍 Master Explorer';
+    if (this.score >= 3500) rank = '👑 Global Vexillologist Master';
+    else if (this.score >= 2200) rank = '🌍 Master Explorer';
+    else if (this.score >= 1200) rank = '🗺️ Experienced Cartographer';
+    else if (this.score >= 500) rank = '🧭 Junior Scout';
     else if (this.score >= 600) rank = '🗺️ Experienced Cartographer';
     else if (this.score >= 300) rank = '🧭 Junior Scout';
 
